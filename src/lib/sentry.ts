@@ -47,6 +47,8 @@ export function sentryEnvironment(
   return vercelEnv ?? nodeEnv ?? 'development'
 }
 
+export const SERVER_IGNORE_ERRORS = [/^\(node:\d+\) ExperimentalWarning: /]
+
 export const SERVER_DATA_COLLECTION: DataCollection = {
   userInfo: false,
   cookies: false,

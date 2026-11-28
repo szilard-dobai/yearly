@@ -1,8 +1,10 @@
+import { eventFiltersIntegration, type ErrorEvent } from '@sentry/nextjs'
 import { describe, expect, it, vi } from 'vitest'
 import {
   CLIENT_DATA_COLLECTION,
   PRODUCTION_TRACES_SAMPLE_RATE,
   SERVER_DATA_COLLECTION,
+  SERVER_IGNORE_ERRORS,
   isHealthCheck,
   scrubBreadcrumb,
   scrubSpan,
@@ -18,6 +20,42 @@ function samplingContext(path: string) {
     attributes: { 'http.method': 'GET', 'http.target': path },
     inheritOrSampleWith: vi.fn((rate: number) => rate),
   }
+}
+
+function consoleErrorEvent(message: string): ErrorEvent {
+  return {
+    type: undefined,
+    message,
+    level: 'error',
+    logger: 'console',
+    exception: {
+      values: [
+        {
+          value: message,
+          mechanism: {
+            type: 'auto.core.capture_console',
+            handled: true,
+            synthetic: true,
+          },
+        },
+      ],
+    },
+  }
+}
+
+function keptByServerFilters(message: string) {
+  const filters = eventFiltersIntegration()
+  const client = { getOptions: () => ({ ignoreErrors: SERVER_IGNORE_ERRORS }) }
+  const event = consoleErrorEvent(message)
+  return (
+    filters.processEvent?.(
+      event,
+      {},
+      client as unknown as Parameters<
+        NonNullable<typeof filters.processEvent>
+      >[2]
+    ) === event
+  )
 }
 
 describe('Sentry options', () => {
@@ -71,6 +109,27 @@ describe('Sentry options', () => {
     const sync = samplingContext('/api/calendar')
     expect(serverTracesSampler(sync)).toBe(tracesSampleRate())
     expect(sync.inheritOrSampleWith).toHaveBeenCalledWith(tracesSampleRate())
+  })
+
+  it("drops Node's experimental feature warnings, which Vercel's runtime logs on each cold start", () => {
+    for (const pid of [7, 8]) {
+      expect(
+        keptByServerFilters(
+          `(node:${pid}) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature and might change at any time\n(Use \`node --trace-warnings ...\` to show where the warning was created)`
+        )
+      ).toBe(false)
+    }
+  })
+
+  it('keeps every other server console error, Node security and deprecation warnings included', () => {
+    for (const message of [
+      "(node:8) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.",
+      '(node:8) [DEP0040] DeprecationWarning: The `punycode` module is deprecated.',
+      'Failed to send the year-end reminder: ExperimentalWarning: something',
+      'Calendar save failed',
+    ]) {
+      expect(keptByServerFilters(message)).toBe(true)
+    }
   })
 
   it('drops element labels from click breadcrumbs, which can name trip dates', () => {

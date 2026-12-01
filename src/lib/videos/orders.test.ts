@@ -2,6 +2,7 @@
 import type { Database } from '@/lib/db'
 import { user, videoCredits, videoOrders, videoRenders } from '@/lib/db/schema'
 import { createTestDb } from '@/test/db'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   claimRenderStart,
@@ -114,7 +115,7 @@ describe('video orders', () => {
       expect(Object.keys(render.data.days)).toHaveLength(5)
     })
 
-    it('uses the free video for a checked email once, and forgets the email', async () => {
+    it('uses the free video for a checked email once, and records which order used it', async () => {
       await addCredit()
 
       const first = await createOrder(db, {
@@ -135,8 +136,44 @@ describe('video orders', () => {
       expect(first.free).toBe(true)
       expect(first.order).toMatchObject({ status: 'paid', source: 'credit' })
       expect(second.free).toBe(false)
-      expect(await db.select().from(videoCredits)).toEqual([])
+      const [credit] = await db.select().from(videoCredits)
+      expect(credit).toMatchObject({
+        email: 'ana@example.com',
+        orderId: first.order.id,
+      })
+      expect(credit.usedAt).toBeInstanceOf(Date)
       expect(await hasFreeVideo(db, 'ana@example.com')).toBe(false)
+    })
+
+    it('deletes a used credit with its order when the account is deleted', async () => {
+      await addCredit()
+      await createOrder(db, {
+        userId: 'ana',
+        email: 'ana@example.com',
+        emailVerified: true,
+        period: YEAR,
+        data: DATA,
+      })
+
+      await db.delete(user).where(eq(user.id, 'ana'))
+
+      expect(await db.select().from(videoCredits)).toEqual([])
+    })
+
+    it('keeps an unused credit when someone pays instead', async () => {
+      await addCredit('bo@example.com')
+
+      await createOrder(db, {
+        userId: 'ana',
+        email: 'ana@example.com',
+        emailVerified: true,
+        period: YEAR,
+        data: DATA,
+      })
+
+      const [credit] = await db.select().from(videoCredits)
+      expect(credit).toMatchObject({ usedAt: null, orderId: null })
+      expect(await hasFreeVideo(db, 'bo@example.com')).toBe(true)
     })
 
     it("doesn't give the free video to an unchecked email or after it expires", async () => {

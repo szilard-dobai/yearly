@@ -119,8 +119,8 @@ export async function importCredits(
     rows: [counts],
   } = await db.query(
     `select
-       count(c.email)::int as already_there,
-       count(*) filter (where c.email is null and exists (${USED_CREDIT}))::int as already_used
+       count(*) filter (where c.email is not null and c.used_at is null)::int as already_there,
+       count(*) filter (where c.used_at is not null or (c.email is null and exists (${USED_CREDIT})))::int as already_used
      from unnest($1::text[]) as e(email)
      left join video_credit c on c.email = e.email`,
     [emails]

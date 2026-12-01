@@ -191,6 +191,18 @@ describe('applyPostgresRetention', () => {
     await db.insert(videoCredits).values([
       { email: 'gone@example.com', source: 'waitlist', expiresAt: past },
       { email: 'kept@example.com', source: 'waitlist', expiresAt: future },
+      {
+        email: 'used-gone@example.com',
+        source: 'waitlist',
+        expiresAt: past,
+        usedAt: past,
+      },
+      {
+        email: 'used-kept@example.com',
+        source: 'waitlist',
+        expiresAt: future,
+        usedAt: past,
+      },
     ])
   })
 
@@ -204,18 +216,18 @@ describe('applyPostgresRetention', () => {
       expiredCodesDeleted: 1,
       rateLimitsDeleted: 1,
       unpaidVideoDraftsDeleted: 1,
-      expiredVideoCreditsDeleted: 1,
+      expiredVideoCreditsDeleted: 2,
     })
     expect(await db.select().from(session)).toHaveLength(2)
   })
 
-  it('deletes expired sessions, sign-in codes, old rate limits, unpaid video drafts and expired credits, and nothing else', async () => {
+  it('deletes expired sessions, sign-in codes, old rate limits, unpaid video drafts and expired credits, used or not, and nothing else', async () => {
     expect(await applyPostgresRetention(db, NOW)).toEqual({
       expiredSessionsDeleted: 1,
       expiredCodesDeleted: 1,
       rateLimitsDeleted: 1,
       unpaidVideoDraftsDeleted: 1,
-      expiredVideoCreditsDeleted: 1,
+      expiredVideoCreditsDeleted: 2,
     })
     expect((await db.select().from(session)).map((row) => row.id)).toEqual([
       's2',
@@ -231,7 +243,7 @@ describe('applyPostgresRetention', () => {
       (await db.select().from(videoOrders)).map((row) => row.id).sort()
     ).toEqual(['new-draft', 'old-paid'])
     expect(
-      (await db.select().from(videoCredits)).map((row) => row.email)
-    ).toEqual(['kept@example.com'])
+      (await db.select().from(videoCredits)).map((row) => row.email).sort()
+    ).toEqual(['kept@example.com', 'used-kept@example.com'])
   })
 })

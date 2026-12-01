@@ -23,9 +23,10 @@ export type VideoRender = typeof videoRenders.$inferSelect
 
 const ACTIVE_RENDER: ReadonlySet<string> = new Set(['queued', 'rendering'])
 
-function unexpiredCredit(email: string) {
+function unusedCredit(email: string) {
   return and(
     eq(videoCredits.email, email.toLowerCase()),
+    isNull(videoCredits.usedAt),
     gt(videoCredits.expiresAt, sql`now()`)
   )
 }
@@ -34,7 +35,7 @@ export async function hasFreeVideo(db: Database, email: string) {
   const [credit] = await db
     .select({ email: videoCredits.email })
     .from(videoCredits)
-    .where(unexpiredCredit(email))
+    .where(unusedCredit(email))
   return Boolean(credit)
 }
 
@@ -56,13 +57,14 @@ export async function createOrder(
 
   return db.transaction(async (tx) => {
     const orderId = randomUUID()
-    const claimed = input.emailVerified
+    const [claimed] = input.emailVerified
       ? await tx
-          .delete(videoCredits)
-          .where(unexpiredCredit(input.email))
+          .update(videoCredits)
+          .set({ usedAt: sql`now()` })
+          .where(unusedCredit(input.email))
           .returning({ email: videoCredits.email })
       : []
-    const free = claimed.length > 0
+    const free = Boolean(claimed)
 
     const [order] = await tx
       .insert(videoOrders)
@@ -77,6 +79,13 @@ export async function createOrder(
         paidAt: free ? new Date() : null,
       })
       .returning()
+
+    if (claimed) {
+      await tx
+        .update(videoCredits)
+        .set({ orderId })
+        .where(eq(videoCredits.email, claimed.email))
+    }
 
     const [render] = await tx
       .insert(videoRenders)

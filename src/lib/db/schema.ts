@@ -97,6 +97,10 @@ export const videoCredits = pgTable('video_credit', {
   email: text('email').primaryKey(),
   source: text('source').$type<'waitlist'>().notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  orderId: text('order_id').references(() => videoOrders.id, {
+    onDelete: 'cascade',
+  }),
   createdAt: timestamp('created_at', { withTimezone: true })
     .defaultNow()
     .notNull(),

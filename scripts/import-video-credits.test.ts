@@ -3,6 +3,7 @@ import type { Database } from '@/lib/db'
 import { user, videoCredits, videoOrders } from '@/lib/db/schema'
 import { createTestDb } from '@/test/db'
 import type { PGlite } from '@electric-sql/pglite'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   describeTarget,
@@ -205,6 +206,26 @@ describe('importCredits', () => {
       inserted: 1,
     })
     expect(await credits()).toHaveLength(3)
+  })
+
+  it('counts a used credit as used and leaves it as it is', async () => {
+    await db.insert(videoCredits).values({
+      email: 'bo@example.com',
+      source: 'waitlist',
+      expiresAt: EXPIRES_AT,
+      usedAt: new Date(),
+    })
+
+    expect(await importCredits(client, EMAILS, COMMIT)).toEqual({
+      alreadyThere: 0,
+      alreadyUsed: 1,
+      inserted: 2,
+    })
+    const [used] = await db
+      .select()
+      .from(videoCredits)
+      .where(eq(videoCredits.email, 'bo@example.com'))
+    expect(used.usedAt).toBeInstanceOf(Date)
   })
 
   it("doesn't give a second free video to someone who used theirs", async () => {

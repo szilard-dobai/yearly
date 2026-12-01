@@ -159,6 +159,12 @@ describe('video orders admin', () => {
         source: 'waitlist',
         expiresAt: new Date(Date.now() - DAY),
       },
+      {
+        email: 'used@example.com',
+        source: 'waitlist',
+        expiresAt: new Date(Date.now() + DAY),
+        usedAt: new Date(),
+      },
     ])
   })
 

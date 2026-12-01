@@ -18,6 +18,7 @@ import {
   gt,
   inArray,
   isNotNull,
+  isNull,
   notExists,
   sql,
 } from 'drizzle-orm'
@@ -136,7 +137,12 @@ export async function getAdminVideoTotals(
       db
         .select({ n: count() })
         .from(videoCredits)
-        .where(gt(videoCredits.expiresAt, sql`now()`)),
+        .where(
+          and(
+            isNull(videoCredits.usedAt),
+            gt(videoCredits.expiresAt, sql`now()`)
+          )
+        ),
     ])
 
   const countOrders = (

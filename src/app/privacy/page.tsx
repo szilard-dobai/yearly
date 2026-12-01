@@ -275,9 +275,9 @@ export default function PrivacyPage() {
                 Everyone on the waitlist gets their first video free. To make
                 that work, we copied the waitlist emails to our accounts
                 database. When you sign in with one of them, your free video is
-                waiting. We keep the copy until the free video expires, also
-                after you use it, so we know it was used. If you used it,
-                deleting your account deletes it too.
+                waiting. If you don&apos;t use it, we delete the copy when the
+                free video expires. If you do, we keep it with your videos as a
+                record of the free video, until you delete your account.
               </p>
             )}
           </Section>
@@ -483,8 +483,8 @@ export default function PrivacyPage() {
                     Checkouts you didn&apos;t finish: deleted within 2 days.
                   </li>
                   <li>
-                    Free video emails copied from the waitlist: until the free
-                    video expires, used or not. A used one goes when you delete
+                    Free video emails copied from the waitlist: unused ones
+                    until the free video expires; used ones until you delete
                     your account.
                   </li>
                   <li>

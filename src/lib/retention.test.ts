@@ -187,10 +187,38 @@ describe('applyPostgresRetention', () => {
         status: 'paid',
         createdAt: twoDaysAgo,
       },
+      {
+        ...order,
+        id: 'free-1',
+        source: 'credit',
+        status: 'paid',
+        createdAt: twoDaysAgo,
+      },
+      {
+        ...order,
+        id: 'free-2',
+        source: 'credit',
+        status: 'paid',
+        createdAt: twoDaysAgo,
+      },
     ])
     await db.insert(videoCredits).values([
       { email: 'gone@example.com', source: 'waitlist', expiresAt: past },
       { email: 'kept@example.com', source: 'waitlist', expiresAt: future },
+      {
+        email: 'used-expired@example.com',
+        source: 'waitlist',
+        expiresAt: past,
+        usedAt: past,
+        orderId: 'free-1',
+      },
+      {
+        email: 'used-kept@example.com',
+        source: 'waitlist',
+        expiresAt: future,
+        usedAt: past,
+        orderId: 'free-2',
+      },
     ])
   })
 
@@ -209,7 +237,7 @@ describe('applyPostgresRetention', () => {
     expect(await db.select().from(session)).toHaveLength(2)
   })
 
-  it('deletes expired sessions, sign-in codes, old rate limits, unpaid video drafts and expired credits, and nothing else', async () => {
+  it('deletes expired sessions, sign-in codes, old rate limits, unpaid video drafts and expired unused credits, and nothing else', async () => {
     expect(await applyPostgresRetention(db, NOW)).toEqual({
       expiredSessionsDeleted: 1,
       expiredCodesDeleted: 1,
@@ -229,9 +257,13 @@ describe('applyPostgresRetention', () => {
     expect(await db.select().from(user)).toHaveLength(1)
     expect(
       (await db.select().from(videoOrders)).map((row) => row.id).sort()
-    ).toEqual(['new-draft', 'old-paid'])
+    ).toEqual(['free-1', 'free-2', 'new-draft', 'old-paid'])
     expect(
-      (await db.select().from(videoCredits)).map((row) => row.email)
-    ).toEqual(['kept@example.com'])
+      (await db.select().from(videoCredits)).map((row) => row.email).sort()
+    ).toEqual([
+      'kept@example.com',
+      'used-expired@example.com',
+      'used-kept@example.com',
+    ])
   })
 })

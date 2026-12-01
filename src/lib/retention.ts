@@ -6,7 +6,7 @@ import {
   videoCredits,
   videoOrders,
 } from '@/lib/db/schema'
-import { and, count, eq, lt } from 'drizzle-orm'
+import { and, count, eq, isNull, lt } from 'drizzle-orm'
 import type { Db, Document, Filter } from 'mongodb'
 
 export const FULL_RETENTION_MONTHS = 26
@@ -181,7 +181,10 @@ export async function applyPostgresRetention(
     eq(videoOrders.status, 'draft'),
     lt(videoOrders.createdAt, dayAgo)
   )
-  const expiredCredits = lt(videoCredits.expiresAt, now)
+  const expiredCredits = and(
+    isNull(videoCredits.usedAt),
+    lt(videoCredits.expiresAt, now)
+  )
 
   if (dryRun) {
     const [[sessions], [codes], [limits]] = await Promise.all([

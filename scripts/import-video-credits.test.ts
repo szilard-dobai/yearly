@@ -3,6 +3,7 @@ import type { Database } from '@/lib/db'
 import { user, videoCredits, videoOrders } from '@/lib/db/schema'
 import { createTestDb } from '@/test/db'
 import type { PGlite } from '@electric-sql/pglite'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   describeTarget,
@@ -172,6 +173,24 @@ describe('importCredits', () => {
   const EMAILS = ['ana@example.com', 'bo@example.com', 'cy@example.com']
   const COMMIT = { expiresAt: EXPIRES_AT, commit: true }
 
+  async function addCreditOrder(email: string) {
+    await db.insert(user).values({
+      id: 'bo',
+      name: '',
+      email,
+      emailVerified: true,
+      updatedAt: new Date(),
+    })
+    await db.insert(videoOrders).values({
+      id: 'order-1',
+      userId: 'bo',
+      pack: 'year',
+      year: 2026,
+      source: 'credit',
+      status: 'paid',
+    })
+  }
+
   async function credits() {
     return (await db.select().from(videoCredits))
       .map((row) => [row.email, row.source, row.expiresAt.toISOString()])
@@ -207,22 +226,30 @@ describe('importCredits', () => {
     expect(await credits()).toHaveLength(3)
   })
 
+  it('counts a used credit as used and leaves it as it is', async () => {
+    await addCreditOrder('bo@example.com')
+    await db.insert(videoCredits).values({
+      email: 'bo@example.com',
+      source: 'waitlist',
+      expiresAt: EXPIRES_AT,
+      usedAt: new Date(),
+      orderId: 'order-1',
+    })
+
+    expect(await importCredits(client, EMAILS, COMMIT)).toEqual({
+      alreadyThere: 0,
+      alreadyUsed: 1,
+      inserted: 2,
+    })
+    const [used] = await db
+      .select()
+      .from(videoCredits)
+      .where(eq(videoCredits.email, 'bo@example.com'))
+    expect(used.usedAt).toBeInstanceOf(Date)
+  })
+
   it("doesn't give a second free video to someone who used theirs", async () => {
-    await db.insert(user).values({
-      id: 'bo',
-      name: '',
-      email: 'Bo@Example.com',
-      emailVerified: true,
-      updatedAt: new Date(),
-    })
-    await db.insert(videoOrders).values({
-      id: 'order-1',
-      userId: 'bo',
-      pack: 'year',
-      year: 2026,
-      source: 'credit',
-      status: 'paid',
-    })
+    await addCreditOrder('Bo@Example.com')
 
     expect(
       await importCredits(client, EMAILS, { ...COMMIT, commit: false })

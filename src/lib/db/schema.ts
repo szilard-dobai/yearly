@@ -1,4 +1,6 @@
+import { sql } from 'drizzle-orm'
 import {
+  check,
   index,
   integer,
   jsonb,
@@ -93,11 +95,25 @@ export const videoRenders = pgTable(
   (table) => [unique('video_render_version').on(table.orderId, table.version)]
 )
 
-export const videoCredits = pgTable('video_credit', {
-  email: text('email').primaryKey(),
-  source: text('source').$type<'waitlist'>().notNull(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-})
+export const videoCredits = pgTable(
+  'video_credit',
+  {
+    email: text('email').primaryKey(),
+    source: text('source').$type<'waitlist'>().notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    orderId: text('order_id').references(() => videoOrders.id, {
+      onDelete: 'cascade',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    unique('video_credit_order').on(table.orderId),
+    check(
+      'video_credit_used_with_order',
+      sql`(${table.usedAt} is null) = (${table.orderId} is null)`
+    ),
+  ]
+)

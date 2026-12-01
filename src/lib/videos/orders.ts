@@ -59,10 +59,10 @@ export async function createOrder(
     const orderId = randomUUID()
     const [claimed] = input.emailVerified
       ? await tx
-          .update(videoCredits)
-          .set({ usedAt: sql`now()` })
+          .select({ email: videoCredits.email })
+          .from(videoCredits)
           .where(unusedCredit(input.email))
-          .returning({ email: videoCredits.email })
+          .for('update')
       : []
     const free = Boolean(claimed)
 
@@ -83,7 +83,7 @@ export async function createOrder(
     if (claimed) {
       await tx
         .update(videoCredits)
-        .set({ orderId })
+        .set({ usedAt: sql`now()`, orderId })
         .where(eq(videoCredits.email, claimed.email))
     }
 

@@ -176,6 +176,21 @@ describe('video orders', () => {
       expect(await hasFreeVideo(db, 'bo@example.com')).toBe(true)
     })
 
+    it("won't mark a credit used without the order that used it", async () => {
+      await addCredit()
+
+      await expect(
+        db
+          .update(videoCredits)
+          .set({ usedAt: new Date() })
+          .where(eq(videoCredits.email, 'ana@example.com'))
+      ).rejects.toMatchObject({
+        cause: {
+          message: expect.stringContaining('video_credit_used_with_order'),
+        },
+      })
+    })
+
     it("doesn't give the free video to an unchecked email or after it expires", async () => {
       await addCredit('ana@example.com', new Date(Date.now() - 1000))
       expect(await hasFreeVideo(db, 'ana@example.com')).toBe(false)

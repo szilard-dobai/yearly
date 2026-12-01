@@ -187,6 +187,20 @@ describe('applyPostgresRetention', () => {
         status: 'paid',
         createdAt: twoDaysAgo,
       },
+      {
+        ...order,
+        id: 'free-1',
+        source: 'credit',
+        status: 'paid',
+        createdAt: twoDaysAgo,
+      },
+      {
+        ...order,
+        id: 'free-2',
+        source: 'credit',
+        status: 'paid',
+        createdAt: twoDaysAgo,
+      },
     ])
     await db.insert(videoCredits).values([
       { email: 'gone@example.com', source: 'waitlist', expiresAt: past },
@@ -196,12 +210,14 @@ describe('applyPostgresRetention', () => {
         source: 'waitlist',
         expiresAt: past,
         usedAt: past,
+        orderId: 'free-1',
       },
       {
         email: 'used-kept@example.com',
         source: 'waitlist',
         expiresAt: future,
         usedAt: past,
+        orderId: 'free-2',
       },
     ])
   })
@@ -241,7 +257,7 @@ describe('applyPostgresRetention', () => {
     expect(await db.select().from(user)).toHaveLength(1)
     expect(
       (await db.select().from(videoOrders)).map((row) => row.id).sort()
-    ).toEqual(['new-draft', 'old-paid'])
+    ).toEqual(['free-1', 'free-2', 'new-draft', 'old-paid'])
     expect(
       (await db.select().from(videoCredits)).map((row) => row.email).sort()
     ).toEqual([

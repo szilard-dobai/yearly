@@ -1,5 +1,5 @@
 {
-  "id": "b654f17e-a1d0-4f5e-b329-c5b508074199",
+  "id": "5352d737-d141-4c5a-b97b-3091a482a523",
   "prevId": "6abb13a0-8651-4788-b985-addff339c625",
   "version": "7",
   "dialect": "postgresql",
@@ -146,9 +146,22 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "video_credit_order": {
+          "name": "video_credit_order",
+          "nullsNotDistinct": false,
+          "columns": [
+            "order_id"
+          ]
+        }
+      },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "video_credit_used_with_order": {
+          "name": "video_credit_used_with_order",
+          "value": "(\"video_credit\".\"used_at\" is null) = (\"video_credit\".\"order_id\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.video_order": {

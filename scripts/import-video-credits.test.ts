@@ -173,6 +173,24 @@ describe('importCredits', () => {
   const EMAILS = ['ana@example.com', 'bo@example.com', 'cy@example.com']
   const COMMIT = { expiresAt: EXPIRES_AT, commit: true }
 
+  async function addCreditOrder(email: string) {
+    await db.insert(user).values({
+      id: 'bo',
+      name: '',
+      email,
+      emailVerified: true,
+      updatedAt: new Date(),
+    })
+    await db.insert(videoOrders).values({
+      id: 'order-1',
+      userId: 'bo',
+      pack: 'year',
+      year: 2026,
+      source: 'credit',
+      status: 'paid',
+    })
+  }
+
   async function credits() {
     return (await db.select().from(videoCredits))
       .map((row) => [row.email, row.source, row.expiresAt.toISOString()])
@@ -209,11 +227,13 @@ describe('importCredits', () => {
   })
 
   it('counts a used credit as used and leaves it as it is', async () => {
+    await addCreditOrder('bo@example.com')
     await db.insert(videoCredits).values({
       email: 'bo@example.com',
       source: 'waitlist',
       expiresAt: EXPIRES_AT,
       usedAt: new Date(),
+      orderId: 'order-1',
     })
 
     expect(await importCredits(client, EMAILS, COMMIT)).toEqual({
@@ -229,21 +249,7 @@ describe('importCredits', () => {
   })
 
   it("doesn't give a second free video to someone who used theirs", async () => {
-    await db.insert(user).values({
-      id: 'bo',
-      name: '',
-      email: 'Bo@Example.com',
-      emailVerified: true,
-      updatedAt: new Date(),
-    })
-    await db.insert(videoOrders).values({
-      id: 'order-1',
-      userId: 'bo',
-      pack: 'year',
-      year: 2026,
-      source: 'credit',
-      status: 'paid',
-    })
+    await addCreditOrder('Bo@Example.com')
 
     expect(
       await importCredits(client, EMAILS, { ...COMMIT, commit: false })

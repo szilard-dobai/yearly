@@ -164,6 +164,7 @@ describe('video orders admin', () => {
         source: 'waitlist',
         expiresAt: new Date(Date.now() + DAY),
         usedAt: new Date(),
+        orderId: 'free-queued',
       },
     ])
   })

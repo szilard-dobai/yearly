@@ -91,4 +91,12 @@ public/                 # Static assets (favicons, example images)
 
 ## License
 
-Private project.
+The code is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). You can read, run and change it. If you run a modified version where other people can use it, for example as a website, you have to share your changes under the same licence.
+
+The Yearly name, the logo and the yearly.world domain aren't covered by the licence. A copy or fork needs its own name and logo.
+
+Other material keeps its own licence:
+
+- Flag and emoji images in `public/emoji/` come from Google's [Noto Emoji](https://github.com/googlefonts/noto-emoji), Apache License 2.0, with colours adjusted (see `public/emoji/LICENSE` and `public/emoji/README.md`).
+- The Geist and Newsreader fonts are under the SIL Open Font License 1.1.
+- The world map outlines come from [world-atlas](https://github.com/topojson/world-atlas) (ISC), based on Natural Earth (public domain).

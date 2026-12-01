@@ -41,3 +41,20 @@ describe('GET /llms.txt', () => {
     expect(text).toContain('(https://www.yearly.world/privacy)')
   })
 })
+
+describe('GET /llms.txt with video sales open', () => {
+  afterAll(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('gives the video price without a launch date', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.yearly.world')
+    vi.stubEnv('VIDEO_SALES_ENABLED', 'true')
+    vi.resetModules()
+    const { GET } = await import('./route')
+    const text = await GET().text()
+
+    expect(text).toContain('$2.99 per pack, paid once')
+    expect(text).not.toContain('launching in')
+  })
+})

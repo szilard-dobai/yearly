@@ -1,5 +1,6 @@
 import type { ExportFormat } from '@/lib/export-canvas'
 import type { ExportType } from '@/lib/feedback/types'
+import { VideoSalesProvider } from '@/components/video/VideoSalesProvider'
 import { trackEvent } from '@/lib/tracking'
 import type { CalendarData } from '@/lib/types'
 import { VIDEO_PACK_PRICE } from '@/lib/video-offer'
@@ -38,22 +39,24 @@ function renderModal(
   year = 2026,
   month?: number,
   format: ExportFormat = 'story',
-  { onFormatChange = vi.fn(), isRendering = false } = {}
+  { onFormatChange = vi.fn(), isRendering = false, salesOpen = false } = {}
 ) {
   return render(
-    <ImagePreviewModal
-      open
-      onOpenChange={vi.fn()}
-      imageDataUrl="data:image/jpeg;base64,AAAA"
-      filename="yearly.jpg"
-      year={year}
-      month={month}
-      calendarData={calendarData}
-      exportType={exportType}
-      format={format}
-      onFormatChange={onFormatChange}
-      isRendering={isRendering}
-    />
+    <VideoSalesProvider value={{ enabled: salesOpen, googleSignIn: false }}>
+      <ImagePreviewModal
+        open
+        onOpenChange={vi.fn()}
+        imageDataUrl="data:image/jpeg;base64,AAAA"
+        filename="yearly.jpg"
+        year={year}
+        month={month}
+        calendarData={calendarData}
+        exportType={exportType}
+        format={format}
+        onFormatChange={onFormatChange}
+        isRendering={isRendering}
+      />
+    </VideoSalesProvider>
   )
 }
 
@@ -74,6 +77,17 @@ describe('ImagePreviewModal video offer', () => {
       ).toBeInTheDocument()
     }
   )
+
+  it('shows the pack price once video sales are open', () => {
+    renderModal('calendar', 2026, undefined, 'story', { salesOpen: true })
+
+    expect(
+      screen.getByRole('button', {
+        name: /Make it a video.*\$2\.99.*preview yours free/,
+      })
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/join before launch/)).not.toBeInTheDocument()
+  })
 
   it('offers the month video for a monthly export with trips', async () => {
     const user = userEvent.setup()

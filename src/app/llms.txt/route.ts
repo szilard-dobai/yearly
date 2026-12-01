@@ -4,6 +4,7 @@ import {
   VIDEO_LAUNCH_LABEL,
   VIDEO_PACK_PRICE,
 } from '@/lib/video-offer'
+import { isVideoSalesEnabled } from '@/lib/videos/enabled'
 
 export const dynamic = 'force-static'
 
@@ -13,6 +14,9 @@ const STORAGE =
   "Yearly runs in the browser on phones and computers, with nothing to install. An account is optional. Without one, trips are saved in the browser's local storage on the user's device and Yearly never receives travel dates. With a free account, signed in by email code or Google, the calendar is also saved to the account and shows up on every device where the user signs in. Images are always created in the browser. Usage analytics record which countries are added and how many days, without dates."
 
 export function GET() {
+  const videoPrice = isVideoSalesEnabled()
+    ? `${formatPrice(VIDEO_PACK_PRICE)} per pack, paid once`
+    : `${formatPrice(VIDEO_PACK_PRICE)} per pack, launching in ${VIDEO_LAUNCH_LABEL} 2026`
   const body = `# Yearly
 
 > Yearly (yearly.world) is a free web app that turns the countries you visited into a travel calendar. You add each country and the dates you were there, flags fill those days on a 12-month calendar, and you download your travel year in review as an image to share.
@@ -41,7 +45,7 @@ ${faqs
 
 - [Yearly](${siteUrl}/): what Yearly makes, how it works and answers to common questions
 - [Make your travel calendar](${siteUrl}/create): the app itself
-- [Animated videos](${siteUrl}/videos): the optional paid video version (${formatPrice(VIDEO_PACK_PRICE)} per pack, launching in ${VIDEO_LAUNCH_LABEL} 2026), what each pack includes, and the refund policy
+- [Animated videos](${siteUrl}/videos): the optional paid video version (${videoPrice}): a video of the calendar filling up with flags and of the travel stats, what each pack includes, and the refund policy
 - [Privacy](${siteUrl}/privacy): what Yearly stores, what it sends to its servers and how to delete it
 
 ## Optional

@@ -7,7 +7,7 @@ export const faqs: Faq[] = [
   {
     question: 'Is Yearly free?',
     answer:
-      "Yes. Making and downloading your calendar and stats images is free. We're also testing an optional paid animated video version.",
+      'Yes. Making and downloading your calendar and stats images is free. Animated videos of your year are an optional paid extra.',
   },
   {
     question: 'Do I need an account?',

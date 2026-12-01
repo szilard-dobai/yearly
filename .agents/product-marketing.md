@@ -1,7 +1,7 @@
 # Product Marketing Context
 
-**Document version:** v3
-**Last updated:** 2026-11-14
+**Document version:** v4
+**Last updated:** 2026-12-01
 
 ## Product Overview
 
@@ -13,7 +13,7 @@
 
 **Product type:** Free web app (Next.js PWA). No install. Accounts are optional and free (launching December 2026): people sign in with an emailed code or Google to save their calendar and see it on any phone or computer.
 
-**Business model:** Free. The images are free and stay free. A paid animated video version is being tested as a fake door ($1.99 vs $2.99 split, email waitlist); nothing is for sale yet. Public copy may say an optional paid animated version is being tested.
+**Business model:** Free. The images are free and stay free. Animated videos are an optional paid extra since December 2026: a year pack (the year filling up with flags plus the stats, dark and light) or a month pack, $2.99 each, paid once through Polar, with a free watermarked preview of your own video first. Everyone who joined the video waitlist gets one pack free until 31 January 2027.
 
 ## Target Audience
 
@@ -88,7 +88,7 @@ Checked against US search results on 2026-11-07.
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Do I have to sign up?"           | No. An account is optional and free. It keeps your calendar safe and on every device.                                                                           |
 | "What happens to my travel data?" | Without an account, your trips stay in your browser and we never receive the dates. If you sign in, we save them to your account so you can open them anywhere. |
-| "Is it really free?"              | Yes. Making and downloading the images is free. We're testing an optional paid animated version.                                                                |
+| "Is it really free?"              | Yes. Making and downloading the images is free. Animated videos are an optional extra, $2.99 per pack, and you watch a preview of yours free before paying.     |
 | "Will I lose my calendar?"        | Not if you sign in: a free account keeps it. Without one, it's saved in this browser, and clearing browser data deletes it.                                     |
 | "Do you track me?"                | We count which features people use, with a random ID and never your trip dates. Turn off Share usage stats in Settings to stop it.                              |
 
@@ -172,18 +172,20 @@ Checked against US search results on 2026-11-07.
 
 _Decisions and tested lessons. Newest first. Keep it to about 20 active entries._
 
-| Date       | Learning                                                                                                                   | Evidence                                                                                                                                          | Applies to                    | Status |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
-| 2026-11-14 | Accounts are optional: every account prompt says Yearly works without one, and "free, no sign-up needed" stays true        | Decision by the owner when adding accounts; sign-up walls are a listed anxiety (Switching Dynamics)                                               | Copywriting, CRO, FAQ, emails | active |
-| 2026-11-07 | Lead non-brand SEO with "travel year in review" / "year in travel"; use "travel calendar" only as a descriptor             | US results for "travel calendar" and "calendar travel" are planning templates and wall calendars; "calendar travel" had 260 impressions, 0 clicks | SEO, copywriting              | watch  |
-| 2026-11-07 | Homepage copy is about travel that already happened; don't mention planning even though next year is selectable            | Decision: planning searches are a different intent with entrenched competitors                                                                    | SEO, copywriting              | active |
-| 2026-11-07 | Say the images are free and that an optional paid animated version is being tested; never imply the images will cost money | Decision: keeps "free" true while the $1.99/$2.99 fake door runs                                                                                  | Copywriting, FAQ, schema      | active |
-| 2026-11-07 | Brand search from the watermark is the main channel; keep "Yearly" and "yearly.world" prominent and never rename           | "yearly world" 308 of 760 Search Console clicks; Oct burst came via brand search                                                                  | SEO, copywriting, exports     | active |
+| Date       | Learning                                                                                                                   | Evidence                                                                                                                                          | Applies to                    | Status                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------- |
+| 2026-12-01 | Videos are on sale: say "$2.99 per pack, paid once" and that the preview of your own video is free; the images stay free   | Launch decision; "free" must stay true for the images                                                                                             | Copywriting, CRO, FAQ, schema | active                |
+| 2026-11-14 | Accounts are optional: every account prompt says Yearly works without one, and "free, no sign-up needed" stays true        | Decision by the owner when adding accounts; sign-up walls are a listed anxiety (Switching Dynamics)                                               | Copywriting, CRO, FAQ, emails | active                |
+| 2026-11-07 | Lead non-brand SEO with "travel year in review" / "year in travel"; use "travel calendar" only as a descriptor             | US results for "travel calendar" and "calendar travel" are planning templates and wall calendars; "calendar travel" had 260 impressions, 0 clicks | SEO, copywriting              | watch                 |
+| 2026-11-07 | Homepage copy is about travel that already happened; don't mention planning even though next year is selectable            | Decision: planning searches are a different intent with entrenched competitors                                                                    | SEO, copywriting              | active                |
+| 2026-11-07 | Say the images are free and that an optional paid animated version is being tested; never imply the images will cost money | Decision: keeps "free" true while the $1.99/$2.99 fake door runs                                                                                  | Copywriting, FAQ, schema      | superseded 2026-12-01 |
+| 2026-11-07 | Brand search from the watermark is the main channel; keep "Yearly" and "yearly.world" prominent and never rename           | "yearly world" 308 of 760 Search Console clicks; Oct burst came via brand search                                                                  | SEO, copywriting, exports     | active                |
 
 ## Changelog
 
 _Newest first. One line per revision: what changed and why._
 
+- v4 (2026-12-01) — Videos on sale: business model, the "Is it really free?" answer and a new Learning replace the fake-door wording.
 - v3 (2026-11-14) — Added the "Do you track me?" objection after adding the Share usage stats opt-out and GDPR details to the privacy page.
 - v2 (2026-11-14) — Added optional free accounts (emailed code or Google) to Product, Differentiation, Objections, Customer Language and Glossary; new Learning that account copy always says Yearly works without one.
 - v1 (2026-11-07) — Initial context, drafted from the homepage SEO brief and the codebase.

@@ -53,7 +53,7 @@ src/
 │   ├── create/page.tsx       - Main app page (calendar, exports, settings)
 │   ├── admin/analytics/      - Admin analytics dashboard
 │   ├── admin/feedback/       - Admin feedback review (device activity drill-down)
-│   ├── admin/videos/         - Admin video orders: totals, orders with buyer email and render errors, render a failed video again, Polar order links; 404 (and out of the admin nav) unless video sales are on
+│   ├── admin/videos/         - Admin video orders: totals, orders with buyer email and render errors, render a failed video again, Polar order links, give a free video to an email (a `gift` credit); 404 (and out of the admin nav) unless video sales are on
 │   ├── sign-in/page.tsx      - Email code or Google; `?next=` returns you afterwards; signed-in visitors are sent on (noindex)
 │   ├── account/page.tsx      - Signed-in account page; signed-out visitors go to `/sign-in?next=/account` (noindex)
 │   ├── terms/page.tsx        - Terms; 404 until accounts are on

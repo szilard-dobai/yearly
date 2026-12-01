@@ -13,6 +13,7 @@ vi.mock('@/lib/hooks/useAdminAuth', () => ({
   }),
 }))
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin/videos' }))
+vi.mock('./FreeVideoCredits', () => ({ default: () => null }))
 
 const fetchMock = vi.fn()
 

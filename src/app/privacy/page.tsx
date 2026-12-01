@@ -280,6 +280,14 @@ export default function PrivacyPage() {
                 record of the free video, until you delete your account.
               </p>
             )}
+            {videos && (
+              <p>
+                We sometimes offer a free video directly, for example in a
+                message. If you give us your email for it, we save it the same
+                way: until the last day we gave you if you don&apos;t use it,
+                and with your videos if you do.
+              </p>
+            )}
           </Section>
 
           {videos && (
@@ -483,9 +491,9 @@ export default function PrivacyPage() {
                     Checkouts you didn&apos;t finish: deleted within 2 days.
                   </li>
                   <li>
-                    Free video emails copied from the waitlist: unused ones
-                    until the free video expires; used ones until you delete
-                    your account.
+                    Free video emails, from the waitlist or given to us for a
+                    free video: unused ones until the free video expires; used
+                    ones until you delete your account.
                   </li>
                   <li>
                     Polar keeps its own records of your payment, as tax law

@@ -4,8 +4,10 @@ import AdminLoginForm from '@/components/admin/AdminLoginForm'
 import AdminNav from '@/components/admin/AdminNav'
 import CopyButton from '@/components/admin/CopyButton'
 import DetailRow from '@/components/admin/DetailRow'
+import FreeVideoCredits from '@/components/admin/FreeVideoCredits'
 import RenderAgainButton from '@/components/admin/RenderAgainButton'
 import StatTile from '@/components/admin/StatTile'
+import StatusBadge, { type BadgeTone } from '@/components/admin/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { renderVideoOrderAgain } from '@/lib/admin/client'
 import {
@@ -27,16 +29,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 const CARD_CLASSES =
   'rounded-xl border border-gray-200 dark:border-white/8 bg-white dark:bg-[#141414]'
-
-const BADGE_TONES = {
-  good: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
-  busy: 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
-  warn: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
-  bad: 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300',
-  muted: 'bg-gray-100 text-gray-700 dark:bg-white/8 dark:text-zinc-300',
-} as const
-
-type BadgeTone = keyof typeof BADGE_TONES
 
 const ORDER_STATUS: Record<VideoOrderStatus, [string, BadgeTone]> = {
   paid: ['Paid', 'good'],
@@ -60,19 +52,6 @@ type OrdersResponse = {
   orders: AdminVideoOrder[]
   hasMore: boolean
   totals: AdminVideoTotals | null
-}
-
-function StatusBadge({ label, tone }: { label: string; tone: BadgeTone }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        BADGE_TONES[tone]
-      )}
-    >
-      {label}
-    </span>
-  )
 }
 
 function OrderStatusBadge({ status }: { status: VideoOrderStatus }) {
@@ -336,7 +315,7 @@ function Totals({ totals }: { totals: AdminVideoTotals | null }) {
       <StatTile
         label="Free orders"
         value={count(totals?.freeOrders)}
-        hint="Waitlist credits"
+        hint="From free credits"
       />
       <StatTile label="Refunded" value={count(totals?.refundedOrders)} />
       <StatTile
@@ -482,6 +461,12 @@ function VideoOrdersDashboard({
         </div>
 
         <Totals totals={totals} />
+
+        <FreeVideoCredits
+          className={CARD_CLASSES}
+          onUnauthorized={onUnauthorized}
+          onChange={() => loadPage(0)}
+        />
 
         {error && (
           <div className="p-4 border border-red-200 bg-red-50 dark:border-red-500/20 dark:bg-red-500/10 rounded-lg text-red-600 dark:text-red-400">

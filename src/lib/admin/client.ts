@@ -1,3 +1,5 @@
+import type { GiftedCredit } from '@/lib/videos/credits'
+
 export interface DeviceDeletionResult {
   deletedEvents: number
   deletedFeedback: number
@@ -5,11 +7,21 @@ export interface DeviceDeletionResult {
 
 async function adminRequest<T>(
   url: string,
-  method: 'DELETE' | 'POST',
+  method: 'DELETE' | 'GET' | 'POST',
   onUnauthorized: () => void,
-  failure: string
+  failure: string,
+  body?: unknown
 ): Promise<T> {
-  const response = await fetch(url, { method })
+  const response = await fetch(
+    url,
+    body === undefined
+      ? { method }
+      : {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }
+  )
   if (response.status === 401) {
     onUnauthorized()
     throw new Error('Your admin session has expired')
@@ -53,5 +65,37 @@ export function renderVideoOrderAgain(
     'POST',
     onUnauthorized,
     'Failed to start the render'
+  )
+}
+
+export function listFreeVideos(onUnauthorized: () => void) {
+  return adminRequest<{ credits: GiftedCredit[] }>(
+    '/api/admin/video-credits',
+    'GET',
+    onUnauthorized,
+    'Failed to load free videos'
+  )
+}
+
+export function giveFreeVideo(
+  input: { email: string; lastDay: string },
+  onUnauthorized: () => void
+) {
+  return adminRequest<{ credit: GiftedCredit }>(
+    '/api/admin/video-credits',
+    'POST',
+    onUnauthorized,
+    'Failed to give the free video',
+    input
+  )
+}
+
+export function removeFreeVideo(email: string, onUnauthorized: () => void) {
+  return adminRequest<{ removed: true }>(
+    '/api/admin/video-credits',
+    'DELETE',
+    onUnauthorized,
+    'Failed to remove the free video',
+    { email }
   )
 }

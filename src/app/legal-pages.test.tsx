@@ -118,7 +118,7 @@ describe('privacy, terms and footer', () => {
     render(<PrivacyPage />)
     render(TermsPage())
 
-    expect(screen.getAllByText('Last updated 23 November 2026')).toHaveLength(2)
+    expect(screen.getAllByText('Last updated 1 December 2026')).toHaveLength(2)
   })
 
   it('links the videos page from the footer', () => {

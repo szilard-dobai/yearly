@@ -1,3 +1,4 @@
+import { VideoSalesProvider } from '@/components/video/VideoSalesProvider'
 import { HOMEPAGE_EXAMPLES } from '@/lib/homepage-examples'
 import { trackEvent } from '@/lib/tracking'
 import { act, renderWithSettings, screen } from '@/test/test-utils'
@@ -68,6 +69,23 @@ describe('HomepageVideoTeaser', () => {
         'Join the list from your preview. Your images stay free.'
       )
     ).toBeInTheDocument()
+  })
+
+  it('shows the price instead of the waitlist once video sales are open', () => {
+    renderWithSettings(
+      <VideoSalesProvider value={{ enabled: true, googleSignIn: false }}>
+        <HomepageVideoTeaser />
+      </VideoSalesProvider>
+    )
+
+    expect(screen.getByText('New')).toBeInTheDocument()
+    expect(screen.getByText('$2.99')).toBeInTheDocument()
+    expect(screen.getByText('per pack, paid once')).toBeInTheDocument()
+    expect(
+      screen.getByText('The preview is free, and so are your images.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/join the list/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Coming in/)).not.toBeInTheDocument()
   })
 
   it('shows the year example until the video is close to the screen', async () => {

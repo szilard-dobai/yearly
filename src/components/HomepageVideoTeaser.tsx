@@ -10,7 +10,12 @@ import {
   usePreloadWhenIdle,
 } from '@/lib/hooks/useNearViewport'
 import { useResolvedColorScheme } from '@/lib/hooks/useResolvedColorScheme'
-import { VIDEO_LAUNCH_LABEL } from '@/lib/video-offer'
+import { useVideoSales } from '@/components/video/VideoSalesProvider'
+import {
+  formatPrice,
+  VIDEO_LAUNCH_LABEL,
+  VIDEO_PACK_PRICE,
+} from '@/lib/video-offer'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
@@ -29,6 +34,7 @@ const HomepageVideoPlayer = dynamic(loadPlayer, {
 
 export function HomepageVideoTeaser() {
   const colorScheme = useResolvedColorScheme()
+  const salesOpen = useVideoSales().enabled
   const { ref, isNear } = useNearViewport<HTMLElement>()
   usePreloadWhenIdle(loadPlayer)
 
@@ -53,7 +59,7 @@ export function HomepageVideoTeaser() {
         <div className="text-center md:text-left">
           <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400">
             <Sparkles className="size-3.5" />
-            Coming in {VIDEO_LAUNCH_LABEL}
+            {salesOpen ? 'New' : `Coming in ${VIDEO_LAUNCH_LABEL}`}
           </span>
           <h2
             id="video-teaser-heading"
@@ -67,13 +73,26 @@ export function HomepageVideoTeaser() {
             TikTok.
           </p>
           <p className="mb-6 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 md:justify-start">
-            <FreeVideoPrice
-              className="text-2xl font-medium text-gray-900 dark:text-zinc-100"
-              freeClassName="text-emerald-600 dark:text-emerald-400"
-            />
-            <span className="text-gray-600 dark:text-zinc-400">
-              for your first video when you join the list before launch
-            </span>
+            {salesOpen ? (
+              <>
+                <span className="text-2xl font-medium text-gray-900 dark:text-zinc-100">
+                  {formatPrice(VIDEO_PACK_PRICE)}
+                </span>
+                <span className="text-gray-600 dark:text-zinc-400">
+                  per pack, paid once
+                </span>
+              </>
+            ) : (
+              <>
+                <FreeVideoPrice
+                  className="text-2xl font-medium text-gray-900 dark:text-zinc-100"
+                  freeClassName="text-emerald-600 dark:text-emerald-400"
+                />
+                <span className="text-gray-600 dark:text-zinc-400">
+                  for your first video when you join the list before launch
+                </span>
+              </>
+            )}
           </p>
           <TrackingLink
             href="/create"
@@ -84,7 +103,9 @@ export function HomepageVideoTeaser() {
             <ArrowRight className="size-4" />
           </TrackingLink>
           <p className="mt-3 text-sm text-gray-500 dark:text-zinc-500">
-            Join the list from your preview. Your images stay free.
+            {salesOpen
+              ? 'The preview is free, and so are your images.'
+              : 'Join the list from your preview. Your images stay free.'}
           </p>
           <TrackingLink
             href="/videos"

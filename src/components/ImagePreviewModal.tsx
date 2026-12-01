@@ -29,7 +29,8 @@ import { buildShareText } from '@/lib/share'
 import { trackEvent } from '@/lib/tracking'
 import { summarizeCalendar } from '@/lib/tracking/trip-summary'
 import type { CalendarData } from '@/lib/types'
-import { VIDEO_PACK_PRICE } from '@/lib/video-offer'
+import { formatPrice, VIDEO_PACK_PRICE } from '@/lib/video-offer'
+import { useVideoSales } from '@/components/video/VideoSalesProvider'
 import {
   Check,
   ChevronRight,
@@ -179,6 +180,7 @@ function ImagePreviewContent({
   }, [done])
 
   const isMonthly = exportType === 'monthly'
+  const salesOpen = useVideoSales().enabled
   const videoOfferCopy = VIDEO_OFFER_COPY[exportType]
   const showVideoOffer =
     videoOfferCopy !== null &&
@@ -417,11 +419,22 @@ function ImagePreviewContent({
                   {videoOfferCopy}
                 </span>
                 <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-xs text-gray-600 dark:text-zinc-400">
-                  <FreeVideoPrice
-                    className="text-sm font-semibold text-gray-900 dark:text-zinc-100"
-                    freeClassName="text-emerald-600 dark:text-emerald-400"
-                  />
-                  when you join before launch
+                  {salesOpen ? (
+                    <>
+                      <span className="text-sm font-semibold text-gray-900 dark:text-zinc-100">
+                        {formatPrice(VIDEO_PACK_PRICE)}
+                      </span>
+                      · preview yours free
+                    </>
+                  ) : (
+                    <>
+                      <FreeVideoPrice
+                        className="text-sm font-semibold text-gray-900 dark:text-zinc-100"
+                        freeClassName="text-emerald-600 dark:text-emerald-400"
+                      />
+                      when you join before launch
+                    </>
+                  )}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 dark:text-zinc-500" />

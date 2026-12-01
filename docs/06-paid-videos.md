@@ -130,6 +130,17 @@ The daily `/api/cron/retention` job also deletes unpaid draft orders older than 
 
 ### Launch day
 
+In order:
+
+1. **Owner checks** (see Before the first sale): Polar approved for payouts, Vercel Pro, the production webhook at `https://www.yearly.world/api/webhooks/polar` (`order.paid`, `order.refunded`) with its secret in `POLAR_WEBHOOK_SECRET` (Production).
+2. **Turn sales on:** set `VIDEO_SALES_ENABLED=true` for Production in Vercel, then merge the launch PR or redeploy production. An env change only takes effect on a new deployment.
+3. **Test on production:** a real purchase, a free claim with a waitlist email, an update, then a refund in Polar (the webhook removes the videos).
+4. **Credits import**, below.
+5. **Launch email** from the admin's Video launch email panel: "Send a test" first, then "Run now" until it says nothing is left. Resend's free plan stops at 100 emails a day, so a long list takes several days unless Resend is on Pro.
+6. **Search Console:** URL Inspection for `https://www.yearly.world/videos`, then Request indexing.
+
+With sales on, the public copy changes with the flag: `/videos` sells the packs (price, a link to `/create` to preview, a line for waitlist members with `FREE_VIDEO_LAST_DAY`) instead of taking sign-ups, the homepage teaser and the export preview's video card show the price instead of "free when you join", and `llms.txt` drops the launch date. The waitlist versions stay behind the flag until a later cleanup removes it, as `ACCOUNTS_ENABLED` was. `PAGE_UPDATED` for home, videos, privacy and terms should carry the day sales turned on, since the pages change then.
+
 Before the launch email, give the waitlist its free videos. The script needs `MONGODB_URI`, `MONGODB_DB` and `DATABASE_URL_UNPOOLED` (or `DATABASE_URL`) passed in with `node --env-file`; it never reads `.env.local`, so a variable missing from the production file (Vercel leaves Sensitive ones empty when pulled) stops it rather than pointing it at development. It prints the hosts it reads from and writes to, and counts only, never emails:
 
 ```sh
@@ -155,6 +166,7 @@ rm ~/yearly-production.env
 - **Admin test.** `POST /api/admin/video-renders` with `{ "pack": "year" }` renders the example year; `GET /api/admin/video-renders/<runId>` returns the status and signed links. Run locally with `next dev`, a fresh `VERCEL_OIDC_TOKEN`, `VIDEOS_BLOB_STORE_ID` and `VIDEO_SNAPSHOT_ID`, a year pack took 16 s from start to four MP4s in the store.
 - Pin `@remotion/vercel`, `remotion` and `@remotion/bundler` at one version (4.0.541), and `@vercel/sandbox` at 1.6.0. Remotion marks `@remotion/vercel` experimental, and newer `@vercel/sandbox` versions replace the runtimes it relies on. In 4.0.541, `addBundleToSandbox` creates subfolders before the bundle folder, so the script makes that folder first.
 - **Snapshots, not fresh sandboxes.** `createSandbox()` installs system packages, glibc, Chrome and npm packages from the internet on every call, which takes about 37 s and depends on outside services. A snapshot (about 0.74 GB, about 1 minute to make) restores in under a second. Build snapshots only in production and only when the bundle changes, and delete old ones: they last until deleted unless they're given an expiry, Hobby allows 15 GB for the account's lifetime, and Pro charges about $0.06 a month each. A snapshot belongs to one region.
+- **Example videos on `/videos`.** `node scripts/video-render.mts examples` renders the homepage example year on this machine with `@remotion/renderer` (no Vercel credentials; it downloads Chrome Headless Shell the first time), every video in light and dark at 1080×1920, CRF 26, without audio, into `public/examples/travel-<kind>-video-…mp4` (about 0.4–1 MB each, 3.7 MB in all), and writes their paths and lengths to `src/lib/example-videos.ts`. Commit both. Run it again whenever the compositions change. The page plays them as plain `<video>` elements, muted and looping, loaded only when they near the screen, in the visitor's colour scheme, and paused on the poster (the matching example image) with controls when motion is reduced. `VideoObject` data points to the light files and posters.
 - First server render of the real compositions (15 November): the three example videos, one sandbox each, took 18.8 s from snapshot to MP4s on this machine, in dark and in light. Fonts, flags and medals match the preview.
 
 ### Render test (15 November)
@@ -200,15 +212,15 @@ New Postgres tables (names follow the existing singular style):
 
 ## Pages
 
-| Page                     | What changes                                                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/videos` (new, indexed) | What the videos are, example videos from the homepage example trips, the price, what's included, updates, refunds. Polar checks for this page before approving us    |
-| Export dialog            | Buy button with the real price, sign-in step, free credit, checkout, progress, the finished videos. Remove "One-time payment, no account needed" and the price split |
-| `/account`               | **Your videos**: one card per pack with each file to download and **Update with my latest trips (N left)**                                                           |
-| `/terms`                 | Purchases, refunds (a refund if a video fails or comes out wrong; otherwise the EU right to cancel ends with the consent at checkout), seller details                |
-| `/privacy`               | Purchases, the trip data kept with them, Polar, Sandbox, Workflow and Blob                                                                                           |
-| Credits (`/privacy`)     | Noto Emoji, Apache License 2.0, colours adjusted                                                                                                                     |
-| `/admin/videos`          | Done: totals, orders with status and render errors, run a failed render again, link to the Polar order for refunds (see Admin)                                       |
+| Page                     | What changes                                                                                                                                                                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/videos` (new, indexed) | What the videos are, example videos from the homepage example trips, the price, what's included, updates, refunds. Polar checks for this page before approving us. The examples are real MP4s (below) with `VideoObject` structured data, so Google can list them as videos |
+| Export dialog            | Buy button with the real price, sign-in step, free credit, checkout, progress, the finished videos. Remove "One-time payment, no account needed" and the price split                                                                                                        |
+| `/account`               | **Your videos**: one card per pack with each file to download and **Update with my latest trips (N left)**                                                                                                                                                                  |
+| `/terms`                 | Purchases, refunds (a refund if a video fails or comes out wrong; otherwise the EU right to cancel ends with the consent at checkout), seller details                                                                                                                       |
+| `/privacy`               | Purchases, the trip data kept with them, Polar, Sandbox, Workflow and Blob                                                                                                                                                                                                  |
+| Credits (`/privacy`)     | Noto Emoji, Apache License 2.0, colours adjusted                                                                                                                                                                                                                            |
+| `/admin/videos`          | Done: totals, orders with status and render errors, run a failed render again, link to the Polar order for refunds (see Admin)                                                                                                                                              |
 
 User-facing copy is written with the `copywriting` and `cro` skills against `.agents/product-marketing.md`.
 

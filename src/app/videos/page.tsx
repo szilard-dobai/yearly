@@ -4,41 +4,50 @@ import { FreeVideoPrice } from '@/components/FreeVideoPrice'
 import Header from '@/components/Header'
 import { DarkCard, StandardCard } from '@/components/ui/card-variants'
 import { VideoWaitlistForm } from '@/components/VideoWaitlistForm'
+import { EXAMPLE_VIDEOS } from '@/lib/example-videos'
 import { HOMEPAGE_EXAMPLES } from '@/lib/homepage-examples'
+import { PAGE_UPDATED } from '@/lib/page-updated'
 import type { VideoKind } from '@/lib/video'
 import {
+  formatFreeVideoLastDay,
   formatPrice,
   VIDEO_LAUNCH_LABEL,
   VIDEO_PACK_PRICE,
 } from '@/lib/video-offer'
+import { isVideoSalesEnabled } from '@/lib/videos/enabled'
 import { ArrowRight, Check, Sparkles } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 const title = 'Your year in travel, animated'
-const description = `A short video of your calendar filling up with flags, then your travel stats. Join the list before launch in ${VIDEO_LAUNCH_LABEL} 2026 and your first video is free. Then ${formatPrice(VIDEO_PACK_PRICE)} per pack.`
+const PRICE = formatPrice(VIDEO_PACK_PRICE)
+const FREE_UNTIL = formatFreeVideoLastDay()
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/videos' },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'Yearly',
-    url: '/videos',
+export function generateMetadata(): Metadata {
+  const description = isVideoSalesEnabled()
+    ? `A short video of your calendar filling up with flags, then your travel stats. Preview yours free with your own trips, then get it for ${PRICE} per pack, paid once.`
+    : `A short video of your calendar filling up with flags, then your travel stats. Join the list before launch in ${VIDEO_LAUNCH_LABEL} 2026 and your first video is free. Then ${PRICE} per pack.`
+  return {
     title,
     description,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-  },
+    alternates: { canonical: '/videos' },
+    openGraph: {
+      type: 'website',
+      locale: 'en_US',
+      siteName: 'Yearly',
+      url: '/videos',
+      title,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  }
 }
 
-const PRICE = formatPrice(VIDEO_PACK_PRICE)
 const CONTACT_EMAIL = 'hello@yearly.world'
 const [YEAR_EXAMPLE, MONTH_EXAMPLE, STATS_EXAMPLE] = HOMEPAGE_EXAMPLES
 
@@ -47,6 +56,7 @@ const examples: {
   name: string
   pack: string
   label: string
+  description: string
   poster: (typeof HOMEPAGE_EXAMPLES)[number]
 }[] = [
   {
@@ -55,6 +65,8 @@ const examples: {
     pack: 'Year pack',
     label:
       'An example video: a 2026 travel calendar filling up with flags, day by day',
+    description:
+      'A 2026 travel calendar filling up with country flags, day by day, for an example year with 10 countries and 67 days abroad. Made with Yearly.',
     poster: YEAR_EXAMPLE,
   },
   {
@@ -63,6 +75,8 @@ const examples: {
     pack: 'Year pack',
     label:
       'An example video: travel stats for 2026 counting up, with the top countries',
+    description:
+      'Travel stats for an example 2026 counting up: 10 countries, 67 days abroad, June as the busiest month, and the top countries with their flags. Made with Yearly.',
     poster: STATS_EXAMPLE,
   },
   {
@@ -71,9 +85,37 @@ const examples: {
     pack: 'Month pack',
     label:
       "An example video: June 2026 filling up with flags, then the month's stats",
+    description:
+      "An example June 2026 travel calendar filling up with the flags of Vietnam, France, Italy and the UK, then the month's travel stats. Made with Yearly.",
     poster: MONTH_EXAMPLE,
   },
 ]
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!
+
+function videoSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': examples.map((example) => {
+      const video = EXAMPLE_VIDEOS[example.kind]
+      return {
+        '@type': 'VideoObject',
+        '@id': `${siteUrl}/videos#${example.kind}-video`,
+        name: `${example.name}, animated: an example travel video from Yearly`,
+        description: example.description,
+        thumbnailUrl: `${siteUrl}${example.poster.light.src}`,
+        contentUrl: `${siteUrl}${video.light}`,
+        uploadDate: `${PAGE_UPDATED.videos}T00:00:00+00:00`,
+        duration: `PT${Math.round(video.seconds)}S`,
+        width: video.width,
+        height: video.height,
+        isFamilyFriendly: true,
+        inLanguage: 'en',
+        publisher: { '@id': `${siteUrl}/#organization` },
+      }
+    }),
+  }
+}
 
 const packs = [
   {
@@ -106,7 +148,7 @@ const steps = [
   },
   {
     title: 'Choose a pack',
-    description: `Sign in with a free account, pick the year pack or a month pack, and pay ${PRICE} once.`,
+    description: `Download an image of your calendar, then tap See it animated to watch your own video. Sign in with a free account and pay ${PRICE} once for the year pack or a month pack.`,
   },
   {
     title: 'Save and post',
@@ -115,12 +157,7 @@ const steps = [
   },
 ]
 
-const faqs = [
-  {
-    question: 'Do I have to pay to use Yearly?',
-    answer:
-      'No. Making and downloading your calendar and stats images is free and stays free. The videos are an optional extra.',
-  },
+const launchFaqs = [
   {
     question: 'When can I buy one?',
     answer: `Videos launch in ${VIDEO_LAUNCH_LABEL} 2026. Join the list and we'll email you once, when they're ready.`,
@@ -130,6 +167,27 @@ const faqs = [
     answer:
       'Yes, for everyone who joins the list before launch. You get one pack, year or month, your choice. Sign in with the email you joined with to claim it.',
   },
+]
+
+const salesFaqs = [
+  {
+    question: 'How do I get one?',
+    answer:
+      "Add your trips, download an image of your calendar, then tap See it animated. You'll watch a preview of your own video before you pay.",
+  },
+  {
+    question: 'I joined the waitlist. Is my first video free?',
+    answer: `Yes. Everyone on the list gets one pack free, year or month, your choice. Sign in with the email you joined with by ${FREE_UNTIL}, and you'll see “Your first video is free” instead of the price.`,
+  },
+]
+
+const faqs = (salesOpen: boolean) => [
+  {
+    question: 'Do I have to pay to use Yearly?',
+    answer:
+      'No. Making and downloading your calendar and stats images is free and stays free. The videos are an optional extra.',
+  },
+  ...(salesOpen ? salesFaqs : launchFaqs),
   {
     question: 'Do I need an account?',
     answer:
@@ -161,9 +219,80 @@ function CheckItem({ children }: { children: ReactNode }) {
   )
 }
 
-export default function VideosPage() {
+function LaunchOffer() {
   return (
     <>
+      <div className="mb-8">
+        <p className="mb-2 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+          <FreeVideoPrice
+            className="text-3xl font-medium text-gray-900 dark:text-zinc-100"
+            freeClassName="text-emerald-600 dark:text-emerald-400"
+          />
+          <span className="text-lg text-gray-900 dark:text-zinc-100">
+            for your first video when you join the list before launch
+          </span>
+        </p>
+        <p className="text-gray-600 dark:text-zinc-400">
+          After that, {PRICE} per pack, paid once. Your calendar and stats
+          images stay free.
+        </p>
+      </div>
+      <div id="join" className="mx-auto max-w-xl scroll-mt-24">
+        <VideoWaitlistForm />
+      </div>
+      <Link
+        href="/create"
+        className="mt-5 inline-flex items-center gap-1.5 text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+      >
+        Or preview it with your own trips
+        <ArrowRight className="size-4" />
+      </Link>
+    </>
+  )
+}
+
+function SalesOffer() {
+  return (
+    <>
+      <div className="mb-8">
+        <p className="mb-2 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+          <span className="text-3xl font-medium text-gray-900 dark:text-zinc-100">
+            {PRICE}
+          </span>
+          <span className="text-lg text-gray-900 dark:text-zinc-100">
+            per pack, paid once
+          </span>
+        </p>
+        <p className="text-gray-600 dark:text-zinc-400">
+          Watch a preview of your own video first. Your calendar and stats
+          images stay free.
+        </p>
+      </div>
+      <Link
+        href="/create"
+        className="inline-flex items-center gap-2 rounded-full bg-black px-8 py-4 text-lg text-white shadow-lg transition-all hover:scale-105 hover:bg-gray-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+      >
+        Add your trips to preview yours
+        <ArrowRight className="size-5" />
+      </Link>
+      <p className="mt-5 text-sm text-gray-600 dark:text-zinc-400">
+        On the waitlist? Your first video is free until {FREE_UNTIL}. Sign in
+        with the email you joined with.
+      </p>
+    </>
+  )
+}
+
+export default function VideosPage() {
+  const salesOpen = isVideoSalesEnabled()
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(videoSchema()).replace(/</g, '\\u003c'),
+        }}
+      />
       <Header>
         <Link
           href="/create"
@@ -179,7 +308,7 @@ export default function VideosPage() {
           <div className="mx-auto max-w-3xl text-center">
             <span className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400">
               <Sparkles className="size-3.5" />
-              Coming in {VIDEO_LAUNCH_LABEL}
+              {salesOpen ? 'New' : `Coming in ${VIDEO_LAUNCH_LABEL}`}
             </span>
             <h1 className="mb-6 font-serif text-5xl leading-tight font-normal tracking-tight text-balance text-gray-900 sm:text-6xl dark:text-zinc-100">
               Your year in travel, animated.
@@ -189,31 +318,7 @@ export default function VideosPage() {
               flag by flag, then your numbers count up. Each video is sized for
               Reels, Stories and TikTok.
             </p>
-            <div className="mb-8">
-              <p className="mb-2 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
-                <FreeVideoPrice
-                  className="text-3xl font-medium text-gray-900 dark:text-zinc-100"
-                  freeClassName="text-emerald-600 dark:text-emerald-400"
-                />
-                <span className="text-lg text-gray-900 dark:text-zinc-100">
-                  for your first video when you join the list before launch
-                </span>
-              </p>
-              <p className="text-gray-600 dark:text-zinc-400">
-                After that, {PRICE} per pack, paid once. Your calendar and stats
-                images stay free.
-              </p>
-            </div>
-            <div id="join" className="mx-auto max-w-xl scroll-mt-24">
-              <VideoWaitlistForm />
-            </div>
-            <Link
-              href="/create"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm text-gray-700 underline underline-offset-2 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-zinc-100"
-            >
-              Or preview it with your own trips
-              <ArrowRight className="size-4" />
-            </Link>
+            {salesOpen ? <SalesOffer /> : <LaunchOffer />}
           </div>
         </section>
 
@@ -376,7 +481,7 @@ export default function VideosPage() {
               Questions about the videos
             </h2>
             <StandardCard className="gap-0 divide-y divide-gray-200 rounded-2xl py-0 dark:divide-white/8">
-              {faqs.map((faq) => (
+              {faqs(salesOpen).map((faq) => (
                 <div key={faq.question} className="p-6 sm:p-8">
                   <h3 className="mb-2 text-lg font-medium text-gray-900 dark:text-zinc-100">
                     {withProductName(faq.question)}
@@ -396,18 +501,38 @@ export default function VideosPage() {
               id="videos-cta-heading"
               className="mb-4 font-serif text-4xl font-normal"
             >
-              Get your first video free
+              {salesOpen
+                ? 'Watch your own year fill up'
+                : 'Get your first video free'}
             </h2>
             <p className="mb-8 text-lg leading-relaxed text-gray-300 dark:text-zinc-400">
-              Join the list before videos launch in {VIDEO_LAUNCH_LABEL}.
-              We&apos;ll email you once, when they&apos;re ready.
+              {salesOpen ? (
+                <>
+                  Add your trips and watch a free preview of your own video. If
+                  you like it, the pack is {PRICE}, paid once.
+                </>
+              ) : (
+                <>
+                  Join the list before videos launch in {VIDEO_LAUNCH_LABEL}.
+                  We&apos;ll email you once, when they&apos;re ready.
+                </>
+              )}
             </p>
-            <a
-              href="#join"
-              className="inline-block rounded-full bg-white px-10 py-4 text-black shadow-lg transition-all hover:scale-105 hover:bg-gray-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-            >
-              Join the list
-            </a>
+            {salesOpen ? (
+              <Link
+                href="/create"
+                className="inline-block rounded-full bg-white px-10 py-4 text-black shadow-lg transition-all hover:scale-105 hover:bg-gray-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                Add your trips
+              </Link>
+            ) : (
+              <a
+                href="#join"
+                className="inline-block rounded-full bg-white px-10 py-4 text-black shadow-lg transition-all hover:scale-105 hover:bg-gray-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                Join the list
+              </a>
+            )}
           </DarkCard>
         </section>
       </main>

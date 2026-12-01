@@ -22,6 +22,14 @@ const giveSchema = z.object({
 
 const removeSchema = z.object({ email: emailSchema })
 
+function failureCode(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined
+  if (cause && typeof cause === 'object' && 'code' in cause) {
+    return String(cause.code)
+  }
+  return error instanceof Error ? error.name : 'unknown'
+}
+
 async function guard(request: Request) {
   if (!isVideoSalesEnabled()) return notFound()
   return requireAdmin(request)
@@ -74,7 +82,7 @@ export async function POST(request: Request) {
       409
     )
   } catch (error) {
-    console.error('Failed to give a free video credit:', error)
+    console.error('Failed to give a free video credit:', failureCode(error))
     return json({ error: 'Failed to give the free video' }, 500)
   }
 }
@@ -96,7 +104,7 @@ export async function DELETE(request: Request) {
       ? json({ removed: true })
       : json({ error: 'No unused free video for this email' }, 404)
   } catch (error) {
-    console.error('Failed to remove a free video credit:', error)
+    console.error('Failed to remove a free video credit:', failureCode(error))
     return json({ error: 'Failed to remove the free video' }, 500)
   }
 }

@@ -1,8 +1,10 @@
 // @vitest-environment node
 import type { Database } from '@/lib/db'
 import { videoCredits } from '@/lib/db/schema'
-import { utcDay } from '@/lib/videos/credit-dates'
+import { formatFreeVideoLastDay } from '@/lib/video-offer'
+import { creditExpiresAt, utcDay } from '@/lib/videos/credit-dates'
 import { createTestDb } from '@/test/db'
+import { DrizzleQueryError } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import {
   afterAll,
@@ -121,10 +123,11 @@ describe('/api/admin/video-credits', () => {
   })
 
   it('says when the email already has a free video waiting', async () => {
+    const lastDay = utcDay(new Date(), 60)
     await testDb.current.insert(videoCredits).values({
       email: 'ana@example.com',
       source: 'waitlist',
-      expiresAt: new Date('2027-02-01T00:00:00Z'),
+      expiresAt: creditExpiresAt(lastDay),
     })
 
     const response = await send('POST', {
@@ -134,8 +137,44 @@ describe('/api/admin/video-credits', () => {
 
     expect(response.status).toBe(409)
     expect((await response.json()).error).toBe(
-      'This email already has a free video waiting, until 31 January 2027'
+      `This email already has a free video waiting, until ${formatFreeVideoLastDay(lastDay)}`
     )
+  })
+
+  it('logs a failed query without the email', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const failure = new DrizzleQueryError(
+      'insert into "video_credit" ("email") values ($1)',
+      ['creator@example.com'],
+      Object.assign(new Error('terminating connection'), { code: '57P01' })
+    )
+    const real = testDb.current
+    testDb.current = new Proxy({} as Database, {
+      get: () => () => {
+        throw failure
+      },
+    })
+
+    try {
+      expect(
+        (
+          await send('POST', {
+            email: 'creator@example.com',
+            lastDay: IN_A_MONTH,
+          })
+        ).status
+      ).toBe(500)
+      expect(
+        (await send('DELETE', { email: 'creator@example.com' })).status
+      ).toBe(500)
+      expect(logged.mock.calls).toEqual([
+        ['Failed to give a free video credit:', '57P01'],
+        ['Failed to remove a free video credit:', '57P01'],
+      ])
+    } finally {
+      testDb.current = real
+      logged.mockRestore()
+    }
   })
 
   it('removes an unused free video, and says when there is none', async () => {

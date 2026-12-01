@@ -3,11 +3,12 @@ import type { Database } from '@/lib/db'
 import { user, videoCredits, videoOrders } from '@/lib/db/schema'
 import { createTestDb } from '@/test/db'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { utcDay } from './credit-dates'
+import { creditExpiresAt, utcDay } from './credit-dates'
 import { giveCredit, listGiftedCredits, removeUnusedCredit } from './credits'
 import { createOrder, hasFreeVideo } from './orders'
 
 const IN_A_MONTH = utcDay(new Date(), 30)
+const IN_TWO_MONTHS = creditExpiresAt(utcDay(new Date(), 60))
 
 describe('free video credits given in admin', () => {
   let db: Database
@@ -47,7 +48,7 @@ describe('free video credits given in admin', () => {
     await db.insert(videoCredits).values({
       email: 'ana@example.com',
       source: 'waitlist',
-      expiresAt: new Date('2027-02-01T00:00:00Z'),
+      expiresAt: IN_TWO_MONTHS,
     })
 
     expect(
@@ -55,7 +56,7 @@ describe('free video credits given in admin', () => {
     ).toEqual({
       ok: false,
       reason: 'waiting',
-      expiresAt: '2027-02-01T00:00:00.000Z',
+      expiresAt: IN_TWO_MONTHS.toISOString(),
     })
     expect((await db.select().from(videoCredits))[0].source).toBe('waitlist')
   })
@@ -105,7 +106,7 @@ describe('free video credits given in admin', () => {
     await db.insert(videoCredits).values({
       email: 'waitlist@example.com',
       source: 'waitlist',
-      expiresAt: new Date('2027-02-01T00:00:00Z'),
+      expiresAt: IN_TWO_MONTHS,
     })
     await giveCredit(db, { email: 'first@example.com', lastDay: IN_A_MONTH })
     await db
@@ -119,12 +120,21 @@ describe('free video credits given in admin', () => {
   })
 
   it('removes an unused free video but keeps a used one', async () => {
-    await giveCredit(db, { email: 'unused@example.com', lastDay: IN_A_MONTH })
-    await db.insert(videoCredits).values({
+    await db.insert(user).values({
+      id: 'bo',
+      name: '',
       email: 'used@example.com',
-      source: 'gift',
-      expiresAt: new Date('2027-02-01T00:00:00Z'),
-      usedAt: new Date(),
+      emailVerified: true,
+      updatedAt: new Date(),
+    })
+    await giveCredit(db, { email: 'unused@example.com', lastDay: IN_A_MONTH })
+    await giveCredit(db, { email: 'used@example.com', lastDay: IN_A_MONTH })
+    await createOrder(db, {
+      userId: 'bo',
+      email: 'used@example.com',
+      emailVerified: true,
+      period: { pack: 'year', year: 2026 },
+      data: { days: { '2026-07-14': ['FR'] }, weekStartsOn: 1 },
     })
 
     expect(await removeUnusedCredit(db, 'Unused@example.com')).toBe(true)

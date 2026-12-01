@@ -1,3 +1,5 @@
+import { escapeHtml } from './html'
+import { emailButton, emailHeading, emailHtml } from './layout'
 import type { Email } from './send'
 
 const CONSENT_LINE =
@@ -15,9 +17,11 @@ export function videosReadyEmail(
   const subject = updated
     ? 'Your updated Yearly videos are ready'
     : 'Your Yearly videos are ready'
+  const heading = updated ? 'Your videos are updated' : 'Your videos are ready'
   const lead = updated
-    ? 'Your videos now include your latest trips.'
-    : 'Your videos are ready to watch and save.'
+    ? 'They now include your latest trips.'
+    : 'Watch them and save them from your account.'
+  const button = 'Watch your videos'
   const keep =
     'They stay on your account, so you can save them again whenever you like.'
   const closing = confirmConsent ? CONSENT_LINE : HELP_LINE
@@ -25,35 +29,25 @@ export function videosReadyEmail(
     to,
     subject,
     text: [
+      heading,
+      '',
       lead,
       '',
-      `Watch and save them on your account: ${accountUrl}`,
+      `${button}:`,
+      accountUrl,
       '',
       keep,
       '',
       closing,
     ].join('\n'),
-    html: `<!doctype html>
-<html>
-  <body style="margin:0;padding:32px 16px;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#18181b;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:16px;padding:32px;">
-            <tr>
-              <td>
-                <p style="margin:0 0 24px;font-size:20px;font-weight:600;">Yearly</p>
-                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">${lead}</p>
-                <p style="margin:0 0 24px;"><a href="${accountUrl}" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;padding:12px 20px;border-radius:10px;">Watch your videos</a></p>
-                <p style="margin:0 0 16px;font-size:14px;line-height:1.5;color:#52525b;">${keep}</p>
-                <p style="margin:0;font-size:14px;line-height:1.5;color:#52525b;">${closing.replace(/'/g, '&#39;')}</p>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`,
+    html: emailHtml({
+      title: subject,
+      preview: lead,
+      body: `${emailHeading(heading)}
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">${escapeHtml(lead)}</p>
+                ${emailButton(accountUrl, button)}
+                <p class="muted" style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#52525b;">${escapeHtml(keep)}</p>
+                <p class="muted rule" style="margin:0;padding-top:16px;border-top:1px solid #e4e4e7;font-size:13px;line-height:1.5;color:#71717a;">${escapeHtml(closing)}</p>`,
+    }),
   }
 }

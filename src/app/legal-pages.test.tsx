@@ -122,7 +122,7 @@ describe('privacy, terms and footer', () => {
     render(<PrivacyPage />)
     render(TermsPage())
 
-    expect(screen.getByText('Last updated 5 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated 4 December 2026')).toBeInTheDocument()
     expect(screen.getByText('Last updated 1 December 2026')).toBeInTheDocument()
   })
 

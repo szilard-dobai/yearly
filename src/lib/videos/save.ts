@@ -61,9 +61,24 @@ export function downloadFile(file: File) {
 
 export type ShareOutcome = 'shared' | 'cancelled' | 'blocked' | 'unsupported'
 
-export async function shareFile(file: File): Promise<ShareOutcome> {
+export function canShareFiles(files: File[], nav: Navigator = navigator) {
+  if (!isPhoneOrTablet(nav) || typeof nav.canShare !== 'function') {
+    return false
+  }
   try {
-    await navigator.share({ files: [file] })
+    return nav.canShare({ files })
+  } catch {
+    return false
+  }
+}
+
+export function shareFile(file: File): Promise<ShareOutcome> {
+  return shareFiles([file])
+}
+
+export async function shareFiles(files: File[]): Promise<ShareOutcome> {
+  try {
+    await navigator.share({ files })
     return 'shared'
   } catch (error) {
     if (error instanceof DOMException) {

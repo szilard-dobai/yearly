@@ -1,4 +1,5 @@
 import { calendarDaysSchema } from '@/lib/calendar-sync/days'
+import { FIRST_YEAR } from '@/lib/constants'
 import { getCountryByCode } from '@/lib/countries'
 import type { VideoPack } from '@/lib/db/schema'
 import { z } from 'zod'
@@ -43,7 +44,7 @@ export function keepsEnoughDays(
 const yearSchema = z
   .number()
   .int()
-  .min(2000)
+  .min(FIRST_YEAR)
   .refine((year) => year <= new Date().getUTCFullYear() + 1)
 
 const daysSchema = calendarDaysSchema.refine((days) =>

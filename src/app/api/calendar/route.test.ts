@@ -1,3 +1,4 @@
+import { MAX_CALENDAR_DAYS } from '@/lib/calendar-sync/days'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET, PUT } from './route'
 
@@ -12,6 +13,16 @@ vi.mock('@/lib/db', () => ({ db: {} }))
 vi.mock('@/lib/calendar-sync/store', () => ({ getCalendar, saveCalendar }))
 
 const DAYS = { '2026-03-10': ['FR'] }
+
+function fullCalendar(dayCount: number) {
+  const start = Date.UTC(2000, 0, 1)
+  return Object.fromEntries(
+    Array.from({ length: dayCount }, (_, index) => [
+      new Date(start + index * 86_400_000).toISOString().slice(0, 10),
+      ['FR', 'DE'],
+    ])
+  )
+}
 
 function get() {
   return GET(new Request('http://localhost:3000/api/calendar'))
@@ -105,6 +116,26 @@ describe('/api/calendar', () => {
     ],
   ])('rejects %s', async (_label, body) => {
     expect((await put(body)).status).toBe(400)
+    expect(saveCalendar).not.toHaveBeenCalled()
+  })
+
+  it('saves two countries on every day of the most years a calendar holds', async () => {
+    saveCalendar.mockResolvedValue({ ok: true, version: 1 })
+    const days = fullCalendar(MAX_CALENDAR_DAYS)
+
+    const response = await put({ days, baseVersion: 0 })
+
+    expect(response.status).toBe(200)
+    expect(saveCalendar).toHaveBeenCalledWith({}, 'ana', days, 0)
+  })
+
+  it('refuses a calendar with more days than that', async () => {
+    const response = await put({
+      days: fullCalendar(MAX_CALENDAR_DAYS + 1),
+      baseVersion: 0,
+    })
+
+    expect(response.status).toBe(400)
     expect(saveCalendar).not.toHaveBeenCalled()
   })
 

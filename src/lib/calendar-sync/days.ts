@@ -1,3 +1,4 @@
+import { MAX_CALENDAR_YEARS } from '@/lib/constants'
 import { fromDayKey, toDayKey } from '@/lib/selection'
 import type { CountryVisit } from '@/lib/types'
 import { generateId } from '@/lib/utils'
@@ -11,7 +12,7 @@ export interface RemoteCalendar {
   version: number
 }
 
-export const MAX_CALENDAR_DAYS = 366 * 10
+export const MAX_CALENDAR_DAYS = 366 * MAX_CALENDAR_YEARS
 
 export const calendarDaysSchema = z
   .record(

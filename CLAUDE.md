@@ -63,6 +63,7 @@ src/
 │   ├── TripCountdown.tsx     - Countdown to the next trip, "Have fun in…" while one is on
 │   ├── TravelNudgeCard.tsx   - Compares the last two months and nudges towards planning a trip
 │   ├── YearCompareDialog.tsx - "vs <last year>" button in the Statistics card and the year-on-year comparison dialog; shown only when both years have trips
+│   ├── YearPicker.tsx        - Year arrows and year grid in the /create header, from `FIRST_YEAR` (2000) to three years ahead, with a dot on years that have trips
 │   ├── map/                  - World map for signed-in people: `WorldMapPanel` (year or all time, flags or shaded by days, numbers, continent chips that zoom to a taller frame (a wider one for Antarctica's strip), fade visited countries on other continents, and switch the numbers and the exported flags to that continent: its countries out of how many it has, days and trips) in `WorldMapCard` under the calendar on /create and in `AccountMap` on /account (all time, no download); the map export layout and button; `MapTeaser` for signed-out visitors, which counts their countries and links to sign-in
 │   ├── badges/               - Badges card, badge medal, the shared grid and details (`BadgeCollection`, also on `/account`) and the unlock pop-up shown when an edit earns a badge, all for signed-in people; signed-out visitors get `BadgesTeaser`, which counts their badges and links to sign-in. Badges are never stored: they're worked out in the browser from the calendar each time
 │   ├── YearExportLayout.tsx  - Full-year export layout (Story 1080×1920 or Feed 1080×1440)
@@ -166,6 +167,7 @@ Uses Material Design elevation hierarchy:
 - Calendar data stored in LocalStorage with Zod schema validation
 - Settings managed via React Context (SettingsContext)
 - Undo stack (10 levels) for visit removal
+- A saved calendar holds `MAX_CALENDAR_YEARS` (50) years of two countries a day, in the browser (`lib/storage.ts`) and on the server (`MAX_CALENDAR_DAYS`). A browser calendar over the limit loads as empty, so the limit must cover every year the picker offers; `calendar.test.ts` fails once it doesn't
 - Signed-in people also get their calendar saved to their account and synced across devices; see Calendar sync in `docs/04-database-and-accounts.md`
 
 ### Year-end reminder email

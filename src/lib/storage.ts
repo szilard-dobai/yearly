@@ -1,9 +1,11 @@
 import { z } from 'zod'
 
+import { MAX_CALENDAR_YEARS } from './constants'
 import type { CalendarData } from './types'
+import { MAX_COUNTRIES_PER_DAY } from './visits'
 
 const STORAGE_KEY = 'countries-in-year'
-const MAX_VISITS = 366 * 2 * 10
+const MAX_VISITS = 366 * MAX_COUNTRIES_PER_DAY * MAX_CALENDAR_YEARS
 
 /**
  * Zod schema for validating serialized calendar data

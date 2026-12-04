@@ -2,17 +2,19 @@ import { auth } from '@/lib/auth/server'
 import { calendarDaysSchema } from '@/lib/calendar-sync/days'
 import { getCalendar, saveCalendar } from '@/lib/calendar-sync/store'
 import { db } from '@/lib/db'
+import { dayNotesSchema } from '@/lib/day-notes'
 import { validateSameOrigin } from '@/lib/tracking/api'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
 export const dynamic = 'force-dynamic'
 
-const MAX_BODY_LENGTH = 512 * 1024
+const MAX_BODY_LENGTH = 2 * 1024 * 1024
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
 const saveSchema = z.object({
   days: calendarDaysSchema,
+  notes: dayNotesSchema.optional(),
   baseVersion: z.number().int().min(0),
 })
 
@@ -60,7 +62,7 @@ export async function PUT(request: Request) {
   const result = await saveCalendar(
     db,
     userId,
-    parsed.data.days,
+    { days: parsed.data.days, notes: parsed.data.notes },
     parsed.data.baseVersion
   )
   return result.ok

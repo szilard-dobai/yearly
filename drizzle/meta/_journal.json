@@ -29,6 +29,13 @@
       "when": 1796137836742,
       "tag": "0003_video_credit_used",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796419794897,
+      "tag": "0004_calendar_notes",
+      "breakpoints": true
     }
   ]
 }

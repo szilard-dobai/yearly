@@ -31,6 +31,7 @@ function getDefaultFocusKey(year: number) {
 interface CalendarGridProps {
   year: number
   calendarData: CalendarData
+  notedDays?: ReadonlySet<string> | null
   selection?: DaySelection | null
   onSelectionChange?: (selection: DaySelection | null) => void
   onMonthExport?: (month: number) => void
@@ -39,6 +40,7 @@ interface CalendarGridProps {
 export default function CalendarGrid({
   year,
   calendarData,
+  notedDays = null,
   selection = null,
   onSelectionChange,
   onMonthExport,
@@ -92,6 +94,7 @@ export default function CalendarGrid({
             year={year}
             month={month}
             countriesByDay={countries}
+            notedDays={notedDays}
             selectionStartKey={bounds?.startKey ?? null}
             selectionEndKey={bounds?.endKey ?? null}
             focusKey={focusKey}

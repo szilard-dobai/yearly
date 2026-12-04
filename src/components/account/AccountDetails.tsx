@@ -2,7 +2,10 @@
 
 import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth/client'
-import { readStoredDays, writeStoredDays } from '@/lib/calendar-sync/local'
+import {
+  readStoredCalendar,
+  writeStoredCalendar,
+} from '@/lib/calendar-sync/local'
 import { forgetSyncedCalendar } from '@/lib/calendar-sync/sign-out'
 import { runCalendarSync } from '@/lib/calendar-sync/sync'
 import { trackEvent } from '@/lib/tracking'
@@ -31,8 +34,8 @@ export default function AccountDetails({
         await runCalendarSync({
           userId,
           refresh: false,
-          readLocal: readStoredDays,
-          writeLocal: writeStoredDays,
+          readLocal: readStoredCalendar,
+          writeLocal: writeStoredCalendar,
         })
       } catch (error) {
         console.error('Failed to save before signing out:', error)

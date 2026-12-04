@@ -1,4 +1,5 @@
 import { MAX_CALENDAR_DAYS } from '@/lib/calendar-sync/days'
+import { MAX_NOTE_LENGTH, MAX_NOTED_DAYS } from '@/lib/day-notes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET, PUT } from './route'
 
@@ -80,8 +81,27 @@ describe('/api/calendar', () => {
 
     const response = await put({ days: DAYS, baseVersion: 3 })
 
-    expect(saveCalendar).toHaveBeenCalledWith({}, 'ana', DAYS, 3)
+    expect(saveCalendar).toHaveBeenCalledWith(
+      {},
+      'ana',
+      { days: DAYS, notes: undefined },
+      3
+    )
     expect(await response.json()).toEqual({ version: 4 })
+  })
+
+  it('saves day notes with the calendar', async () => {
+    saveCalendar.mockResolvedValue({ ok: true, version: 4 })
+    const notes = { '2026-03-10': 'Concert at 8pm' }
+
+    await put({ days: DAYS, notes, baseVersion: 3 })
+
+    expect(saveCalendar).toHaveBeenCalledWith(
+      {},
+      'ana',
+      { days: DAYS, notes },
+      3
+    )
   })
 
   it('returns 409 with the latest calendar when the save is out of date', async () => {
@@ -114,6 +134,18 @@ describe('/api/calendar', () => {
       'three countries on a day',
       { days: { '2026-03-10': ['FR', 'DE', 'IT'] }, baseVersion: 0 },
     ],
+    [
+      'a note that is too long',
+      { days: DAYS, notes: { '2026-03-10': 'x'.repeat(201) }, baseVersion: 0 },
+    ],
+    [
+      'a blank note',
+      { days: DAYS, notes: { '2026-03-10': '  ' }, baseVersion: 0 },
+    ],
+    [
+      'a note on a bad day',
+      { days: DAYS, notes: { tomorrow: 'Flight' }, baseVersion: 0 },
+    ],
   ])('rejects %s', async (_label, body) => {
     expect((await put(body)).status).toBe(400)
     expect(saveCalendar).not.toHaveBeenCalled()
@@ -126,7 +158,26 @@ describe('/api/calendar', () => {
     const response = await put({ days, baseVersion: 0 })
 
     expect(response.status).toBe(200)
-    expect(saveCalendar).toHaveBeenCalledWith({}, 'ana', days, 0)
+    expect(saveCalendar).toHaveBeenCalledWith(
+      {},
+      'ana',
+      { days, notes: undefined },
+      0
+    )
+  })
+
+  it('saves the most days and the most notes, each as long as allowed', async () => {
+    saveCalendar.mockResolvedValue({ ok: true, version: 1 })
+    const days = fullCalendar(MAX_CALENDAR_DAYS)
+    const notes = Object.fromEntries(
+      Object.keys(days)
+        .slice(0, MAX_NOTED_DAYS)
+        .map((day) => [day, '"'.repeat(MAX_NOTE_LENGTH)])
+    )
+
+    const response = await put({ days, notes, baseVersion: 0 })
+
+    expect(response.status).toBe(200)
   })
 
   it('refuses a calendar with more days than that', async () => {
@@ -143,7 +194,7 @@ describe('/api/calendar', () => {
     const response = await put({
       days: DAYS,
       baseVersion: 0,
-      pad: 'x'.repeat(600_000),
+      pad: 'x'.repeat(2_200_000),
     })
 
     expect(response.status).toBe(413)

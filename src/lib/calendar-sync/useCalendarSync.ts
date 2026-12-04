@@ -1,11 +1,16 @@
 'use client'
 
 import { authClient } from '@/lib/auth/client'
+import type { DayNotes } from '@/lib/day-notes'
 import { trackEvent } from '@/lib/tracking'
 import type { CalendarData } from '@/lib/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fromCalendarDays, toCalendarDays } from './days'
-import type { FirstSyncSummary } from './days'
+import {
+  type CalendarSnapshot,
+  type FirstSyncSummary,
+  fromCalendarDays,
+  toCalendarDays,
+} from './days'
 import {
   type FirstSyncChoice,
   type FirstSyncRequest,
@@ -26,11 +31,13 @@ export const RETRY_DELAY_MS = 15_000
 
 interface CalendarSyncOptions {
   calendarData: CalendarData
-  onRemoteChange: (data: CalendarData) => void
+  notes: DayNotes
+  onRemoteChange: (data: CalendarData, notes: DayNotes) => void
 }
 
 export function useCalendarSync({
   calendarData,
+  notes,
   onRemoteChange,
 }: CalendarSyncOptions) {
   const [account, setAccount] = useState<SyncAccount | null>(null)
@@ -39,6 +46,7 @@ export function useCalendarSync({
   const [firstSyncRequest, setFirstSyncRequest] =
     useState<FirstSyncRequest | null>(null)
   const dataRef = useRef(calendarData)
+  const notesRef = useRef(notes)
   const onRemoteChangeRef = useRef(onRemoteChange)
   const accountRef = useRef<SyncAccount | null>(null)
   const runningRef = useRef(false)
@@ -47,6 +55,7 @@ export function useCalendarSync({
 
   useEffect(() => {
     dataRef.current = calendarData
+    notesRef.current = notes
     onRemoteChangeRef.current = onRemoteChange
   })
 
@@ -64,6 +73,14 @@ export function useCalendarSync({
     []
   )
 
+  const readLocal = useCallback(
+    (): CalendarSnapshot => ({
+      days: toCalendarDays(dataRef.current.visits),
+      notes: notesRef.current,
+    }),
+    []
+  )
+
   const run = useCallback(
     async function runSync(refresh: boolean): Promise<void> {
       const current = accountRef.current
@@ -72,12 +89,7 @@ export function useCalendarSync({
         queuedRef.current = (queuedRef.current ?? false) || refresh
         return
       }
-      if (
-        !refresh &&
-        !needsSync(current.id, toCalendarDays(dataRef.current.visits))
-      ) {
-        return
-      }
+      if (!refresh && !needsSync(current.id, readLocal())) return
 
       runningRef.current = true
       clearTimeout(retryRef.current)
@@ -89,13 +101,14 @@ export function useCalendarSync({
           userId: current.id,
           refresh,
           chooseFirstSync,
-          readLocal: () => toCalendarDays(dataRef.current.visits),
-          writeLocal: (days) => {
+          readLocal,
+          writeLocal: ({ days, notes }) => {
             const data = {
               visits: fromCalendarDays(days, dataRef.current.visits),
             }
             dataRef.current = data
-            onRemoteChangeRef.current(data)
+            notesRef.current = notes
+            onRemoteChangeRef.current(data, notes)
           },
         })
         setStatus('saved')
@@ -126,7 +139,7 @@ export function useCalendarSync({
       queuedRef.current = null
       if (next !== null) await runSync(next)
     },
-    [chooseFirstSync]
+    [chooseFirstSync, readLocal]
   )
 
   const loadSession = useCallback(
@@ -164,7 +177,7 @@ export function useCalendarSync({
     if (!account) return
     const timer = setTimeout(() => void run(false), SAVE_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [account, calendarData, run])
+  }, [account, calendarData, notes, run])
 
   const ready = account !== null && status === 'saved' && !firstSyncRequest
 

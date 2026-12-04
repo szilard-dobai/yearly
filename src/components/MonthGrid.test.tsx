@@ -14,6 +14,7 @@ vi.mock('./DateCell', () => ({
     selectionEdge,
     roundStart,
     roundEnd,
+    hasNote,
   }: {
     date: Date | null
     countries?: string
@@ -21,6 +22,7 @@ vi.mock('./DateCell', () => ({
     selectionEdge?: boolean
     roundStart?: boolean
     roundEnd?: boolean
+    hasNote?: boolean
   }) => (
     <div
       data-testid={date ? `date-cell-${date.getDate()}` : 'date-cell-null'}
@@ -30,6 +32,7 @@ vi.mock('./DateCell', () => ({
       data-edge={String(Boolean(selectionEdge))}
       data-round-start={String(Boolean(roundStart))}
       data-round-end={String(Boolean(roundEnd))}
+      data-has-note={String(Boolean(hasNote))}
     >
       {date ? date.getDate() : 'empty'}
     </div>
@@ -247,6 +250,38 @@ describe('MonthGrid', () => {
       expect(screen.getByTestId('date-cell-16')).toHaveAttribute(
         'data-countries',
         ''
+      )
+    })
+
+    it('marks the days that have a note', () => {
+      vi.mocked(calendar.getMonthData).mockReturnValue([
+        [
+          new Date(2024, 0, 1),
+          new Date(2024, 0, 2),
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+      ])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notedDays={new Set(['2024-01-02'])}
+        />
+      )
+
+      expect(screen.getByTestId('date-cell-1')).toHaveAttribute(
+        'data-has-note',
+        'false'
+      )
+      expect(screen.getByTestId('date-cell-2')).toHaveAttribute(
+        'data-has-note',
+        'true'
       )
     })
 

@@ -24,6 +24,7 @@ export const calendars = pgTable('calendar', {
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
   days: jsonb('days').$type<Record<string, string[]>>().notNull(),
+  notes: jsonb('notes').$type<Record<string, string>>().notNull().default({}),
   version: integer('version').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .defaultNow()

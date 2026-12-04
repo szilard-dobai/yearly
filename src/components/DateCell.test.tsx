@@ -161,4 +161,28 @@ describe('DateCell', () => {
       expect(screen.getByText('XX')).toBeInTheDocument()
     })
   })
+
+  describe('Day notes', () => {
+    it('marks a day that has a note, without reading it out', () => {
+      renderWithSettings(
+        <DateCell date={new Date(2025, 1, 15)} countries="FR" hasNote />
+      )
+
+      expect(screen.getByTestId('day-note-dot')).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', {
+          name: 'February 15, visited France, has a note',
+        })
+      ).toBeInTheDocument()
+    })
+
+    it('has no mark without a note', () => {
+      renderWithSettings(<DateCell date={new Date(2025, 1, 15)} />)
+
+      expect(screen.queryByTestId('day-note-dot')).toBeNull()
+      expect(
+        screen.getByRole('button', { name: 'February 15, no visits' })
+      ).toBeInTheDocument()
+    })
+  })
 })

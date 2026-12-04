@@ -15,6 +15,7 @@ interface DateCellProps {
   roundStart?: boolean
   roundEnd?: boolean
   tabbable?: boolean
+  hasNote?: boolean
 }
 
 function DateCell({
@@ -25,6 +26,7 @@ function DateCell({
   roundStart = false,
   roundEnd = false,
   tabbable = false,
+  hasNote = false,
 }: DateCellProps) {
   const { settings } = useSettings()
   if (!date) {
@@ -48,9 +50,10 @@ function DateCell({
     .map((code) => getCountryByCode(code)?.name || code)
     .join(', ')
 
-  const label = hasVisits
+  const visitsLabel = hasVisits
     ? `${dateLabel}, visited ${allCountries}`
     : `${dateLabel}, no visits`
+  const label = hasNote ? `${visitsLabel}, has a note` : visitsLabel
 
   return (
     <div
@@ -77,6 +80,12 @@ function DateCell({
           >
             {dayNumber}
           </span>
+        )}
+        {hasNote && (
+          <span
+            data-testid="day-note-dot"
+            className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-red-500"
+          />
         )}
       </button>
     </div>

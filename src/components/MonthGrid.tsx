@@ -14,6 +14,7 @@ interface MonthGridProps {
   year: number
   month: number
   countriesByDay: ReadonlyMap<string, string>
+  notedDays?: ReadonlySet<string> | null
   selectionStartKey?: string | null
   selectionEndKey?: string | null
   focusKey?: string | null
@@ -25,6 +26,7 @@ export default function MonthGrid({
   year,
   month,
   countriesByDay,
+  notedDays = null,
   selectionStartKey = null,
   selectionEndKey = null,
   focusKey = null,
@@ -117,6 +119,7 @@ export default function MonthGrid({
                     isEnd || dayIndex === 6 || week[dayIndex + 1] === null
                   }
                   tabbable={key !== null && key === focusKey}
+                  hasNote={key !== null && notedDays?.has(key) === true}
                 />
               )
             })}

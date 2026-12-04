@@ -84,6 +84,13 @@ export default function PrivacyPage() {
               each device.
             </p>
             <p>
+              While you&apos;re signed in, you can also add a short note to any
+              day, such as the event or where you&apos;re staying. Notes are
+              saved to your account with your trips, and on each device
+              you&apos;re signed in on. They&apos;re never included in exported
+              images, videos, usage events or error reports.
+            </p>
+            <p>
               Images you export are always created in your browser rather than
               uploaded to us.
             </p>
@@ -93,7 +100,7 @@ export default function PrivacyPage() {
             <p>An account is optional. If you create one, we store:</p>
             <List>
               <li>your email address, which you sign in with</li>
-              <li>your saved trips, as described above</li>
+              <li>your saved trips and day notes, as described above</li>
               <li>
                 for each device you&apos;re signed in on, when you signed in,
                 when that session ends and your browser&apos;s user agent. We
@@ -129,8 +136,8 @@ export default function PrivacyPage() {
             <p>
               You stay signed in on a device until you sign out, or until you
               haven&apos;t opened <ProductName /> there for 60 days. Signing out
-              removes your trips from that device. They stay saved in your
-              account.
+              removes your trips and notes from that device. They stay saved in
+              your account.
             </p>
           </Section>
 
@@ -159,9 +166,11 @@ export default function PrivacyPage() {
               image, the event includes the countries you logged that year, how
               many days you logged in each and how many separate trips that
               makes, so we can see which countries are most popular and how long
-              people travel for. It never includes dates. We may publish totals
-              across all <ProductName /> users, such as the most visited
-              countries. These totals never identify anyone.
+              people travel for. It never includes dates. When you add or remove
+              a day note, the event records only that it happened, never the
+              note or the day. We may publish totals across all <ProductName />{' '}
+              users, such as the most visited countries. These totals never
+              identify anyone.
             </p>
             <p>
               When you open a page, the event also records how you found{' '}
@@ -407,8 +416,8 @@ export default function PrivacyPage() {
                 consent. You can withdraw it at any time.
               </li>
               <li>
-                Your account and saved trips: providing the account you asked
-                for.
+                Your account, saved trips and day notes: providing the account
+                you asked for.
               </li>
               <li>
                 Sign-in sessions, sign-in codes and limits on sign-in attempts:
@@ -466,9 +475,9 @@ export default function PrivacyPage() {
                 Emails and messages you send us: 2 years after the last message.
               </li>
               <li>
-                Your account and saved trips: until you delete your account. If
-                you don&apos;t use your account for 5 years, we&apos;ll email
-                you, then delete the account 30 days later.
+                Your account, saved trips and day notes: until you delete your
+                account. If you don&apos;t use your account for 5 years,
+                we&apos;ll email you, then delete the account 30 days later.
               </li>
               <li>
                 Sign-in sessions: until you sign out, or 60 days after you last
@@ -518,8 +527,8 @@ export default function PrivacyPage() {
                 reminders.
               </li>
               <li>
-                Neon stores accounts and saved trips, on servers in Frankfurt,
-                Germany.
+                Neon stores accounts, saved trips and day notes, on servers in
+                Frankfurt, Germany.
               </li>
               <li>
                 Resend sends{' '}
@@ -575,9 +584,9 @@ export default function PrivacyPage() {
           <Section title="Storage on your device">
             <p>
               <ProductName /> uses your browser&apos;s local storage for your
-              trips, settings and the random ID, and to remember small things
-              such as whether you&apos;ve seen a tip, answered a question, set a
-              year-end reminder or turned off usage stats.{' '}
+              trips, day notes, settings and the random ID, and to remember
+              small things such as whether you&apos;ve seen a tip, answered a
+              question, set a year-end reminder or turned off usage stats.{' '}
               {withProductName(
                 "If you sign in, it also keeps a copy of the calendar it last saved to your account, so it can combine changes from your other devices. Yearly sets cookies only when you sign in, to keep you signed in. Yearly's admin pages have their own sign-in cookie."
               )}
@@ -620,15 +629,16 @@ export default function PrivacyPage() {
           <Section title="Deleting your data">
             <List>
               <li>
-                To delete your account and the trips saved to it, use{' '}
-                <span className="font-medium">Delete account</span> on your{' '}
+                To delete your account and the trips and day notes saved to it,
+                use <span className="font-medium">Delete account</span> on your{' '}
                 <Link href="/account" className={linkClassName}>
                   account page
                 </Link>
                 . It takes effect right away, and copies in our database
                 provider&apos;s backups are gone within 7 days. It also removes
                 your account ID from your usage events and feedback. Trips on
-                your device stay there until you clear them.
+                your device stay there until you clear them, and day notes on
+                the device you delete from are removed.
                 {videos
                   ? ' It also deletes your video orders and videos, so save any you want to keep first. Polar keeps its own record of your payments.'
                   : ''}{' '}
@@ -654,7 +664,8 @@ export default function PrivacyPage() {
                 To delete your trips and settings, clear your browser&apos;s
                 data for this site. You can also clear one year at a time with{' '}
                 <span className="font-medium">Reset Calendar</span> in the
-                app&apos;s settings.
+                app&apos;s settings. To delete a day note, select the day and
+                empty its note.
               </li>
               <li>
                 To remove your email from the waitlist or the year-end reminder,

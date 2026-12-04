@@ -7,6 +7,7 @@ const {
   deleteUser,
   signOut,
   clearSyncState,
+  clearDayNotes,
   forgetSyncedCalendar,
   trackEvent,
   replace,
@@ -14,6 +15,7 @@ const {
   deleteUser: vi.fn(),
   signOut: vi.fn(),
   clearSyncState: vi.fn(),
+  clearDayNotes: vi.fn(),
   forgetSyncedCalendar: vi.fn(),
   trackEvent: vi.fn(),
   replace: vi.fn(),
@@ -21,6 +23,7 @@ const {
 
 vi.mock('@/lib/auth/client', () => ({ authClient: { deleteUser, signOut } }))
 vi.mock('@/lib/calendar-sync/sync', () => ({ clearSyncState }))
+vi.mock('@/lib/day-notes', () => ({ clearDayNotes }))
 vi.mock('@/lib/calendar-sync/sign-out', () => ({ forgetSyncedCalendar }))
 vi.mock('@/lib/tracking', () => ({ trackEvent }))
 vi.mock('next/navigation', () => ({
@@ -43,7 +46,9 @@ describe('DeleteAccount', () => {
     render(<DeleteAccount />)
 
     expect(
-      screen.getByText(/Deletes your account, your email address and the trips/)
+      screen.getByText(
+        /Deletes your account, your email address and the trips and day notes/
+      )
     ).toBeInTheDocument()
     expect(
       screen.getByText(/Trips on this device stay here/)
@@ -61,7 +66,7 @@ describe('DeleteAccount', () => {
     expect(deleteUser).not.toHaveBeenCalled()
   })
 
-  it('deletes the account and keeps the trips on the device', async () => {
+  it('deletes the account, keeps the trips on the device and removes its notes', async () => {
     deleteUser.mockResolvedValue({ data: { success: true }, error: null })
     render(<DeleteAccount />)
 
@@ -69,6 +74,7 @@ describe('DeleteAccount', () => {
 
     expect(deleteUser).toHaveBeenCalled()
     expect(clearSyncState).toHaveBeenCalled()
+    expect(clearDayNotes).toHaveBeenCalled()
     expect(forgetSyncedCalendar).not.toHaveBeenCalled()
     expect(trackEvent).toHaveBeenCalledWith('account_deleted')
     expect(replace).toHaveBeenCalledWith('/')

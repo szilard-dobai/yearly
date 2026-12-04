@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toDayKey, type DaySelection } from '@/lib/selection'
 import type { CountryVisit } from '@/lib/types'
 import { renderWithSettings } from '@/test/test-utils'
+import { useState } from 'react'
 import DaySelectionPanel from './DaySelectionPanel'
+
+const { trackEvent } = vi.hoisted(() => ({ trackEvent: vi.fn() }))
+vi.mock('@/lib/tracking', () => ({ trackEvent }))
 
 let nextId = 0
 const visit = (
@@ -294,5 +298,128 @@ describe('DaySelectionPanel', () => {
       screen.queryByPlaceholderText('Search countries...')
     ).not.toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  describe('day notes', () => {
+    function NotePanel({
+      selection,
+      initial = '',
+      onChange = vi.fn(),
+    }: {
+      selection: DaySelection
+      initial?: string
+      onChange?: (text: string) => void
+    }) {
+      const [value, setValue] = useState(initial)
+      return (
+        <DaySelectionPanel
+          selection={selection}
+          visits={[]}
+          year={2026}
+          onAdd={onAdd}
+          onRemove={onRemove}
+          onReorder={onReorder}
+          onClose={onClose}
+          note={{
+            value,
+            onChange: (text) => {
+              setValue(text)
+              onChange(text)
+            },
+          }}
+        />
+      )
+    }
+
+    it('shows the day’s note and saves what’s typed', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      renderWithSettings(
+        <NotePanel
+          selection={range('2026-03-05', '2026-03-05')}
+          initial="Concert"
+          onChange={onChange}
+        />
+      )
+
+      const field = screen.getByRole('textbox', { name: 'Note' })
+      expect(field).toHaveValue('Concert')
+
+      await user.type(field, ' at 8pm')
+
+      expect(field).toHaveValue('Concert at 8pm')
+      expect(onChange).toHaveBeenLastCalledWith('Concert at 8pm')
+    })
+
+    it('trims the note and leaves the field on Enter', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      renderWithSettings(
+        <NotePanel
+          selection={range('2026-03-05', '2026-03-05')}
+          onChange={onChange}
+        />
+      )
+      const field = screen.getByRole('textbox', { name: 'Note' })
+
+      await user.type(field, 'Hotel {Enter}')
+
+      expect(field).not.toHaveFocus()
+      expect(field).toHaveValue('Hotel')
+      expect(onChange).toHaveBeenLastCalledWith('Hotel')
+    })
+
+    it('counts down the last characters', async () => {
+      renderWithSettings(
+        <NotePanel
+          selection={range('2026-03-05', '2026-03-05')}
+          initial={'x'.repeat(190)}
+        />
+      )
+
+      expect(screen.getByText('10 characters left')).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Note' })).toHaveAttribute(
+        'maxLength',
+        '200'
+      )
+    })
+
+    it('has no note field for a range of days', () => {
+      renderWithSettings(
+        <NotePanel selection={range('2026-03-05', '2026-03-08')} />
+      )
+
+      expect(screen.queryByRole('textbox', { name: 'Note' })).toBeNull()
+    })
+
+    it('invites signed-out visitors to sign in for notes', async () => {
+      const user = userEvent.setup()
+      renderWithSettings(
+        <DaySelectionPanel
+          selection={range('2026-03-05', '2026-03-05')}
+          visits={[]}
+          year={2026}
+          onAdd={onAdd}
+          onRemove={onRemove}
+          onReorder={onReorder}
+          onClose={onClose}
+          showNoteTeaser
+        />
+      )
+
+      const link = screen.getByRole('link', { name: 'Sign in' })
+      expect(link).toHaveAttribute('href', '/sign-in?next=/create')
+      expect(screen.queryByRole('textbox', { name: 'Note' })).toBeNull()
+
+      await user.click(link)
+      expect(trackEvent).toHaveBeenCalledWith('day_note_teaser_click')
+    })
+
+    it('shows nothing about notes until the session is known', () => {
+      renderPanel(range('2026-03-05', '2026-03-05'))
+
+      expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
+      expect(screen.queryByRole('textbox', { name: 'Note' })).toBeNull()
+    })
   })
 })

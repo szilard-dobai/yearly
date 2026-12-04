@@ -1,7 +1,11 @@
 'use client'
 
 import { type CalendarDays, countCalendarDays } from '@/lib/calendar-sync/days'
-import { readStoredDays, writeStoredDays } from '@/lib/calendar-sync/local'
+import {
+  readStoredCalendar,
+  readStoredDays,
+  writeStoredCalendar,
+} from '@/lib/calendar-sync/local'
 import {
   type FirstSyncRequest,
   runCalendarSync,
@@ -39,7 +43,7 @@ export default function AccountCalendar({
     runCalendarSync({
       userId,
       refresh: true,
-      readLocal: readStoredDays,
+      readLocal: readStoredCalendar,
       chooseFirstSync: (summary) =>
         new Promise((resolve) => {
           setFirstSyncRequest({
@@ -50,7 +54,7 @@ export default function AccountCalendar({
             },
           })
         }),
-      writeLocal: writeStoredDays,
+      writeLocal: writeStoredCalendar,
     })
       .then(({ firstSync }) => {
         if (firstSync) {

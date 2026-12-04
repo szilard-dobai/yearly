@@ -1,4 +1,5 @@
 import { MAX_CALENDAR_YEARS } from '@/lib/constants'
+import { type DayNotes, mergeDayNotes, sameDayNotes } from '@/lib/day-notes'
 import { fromDayKey, toDayKey } from '@/lib/selection'
 import type { CountryVisit } from '@/lib/types'
 import { generateId } from '@/lib/utils'
@@ -7,8 +8,12 @@ import { z } from 'zod'
 
 export type CalendarDays = Record<string, string[]>
 
-export interface RemoteCalendar {
+export interface CalendarSnapshot {
   days: CalendarDays
+  notes: DayNotes
+}
+
+export interface RemoteCalendar extends CalendarSnapshot {
   version: number
 }
 
@@ -125,4 +130,19 @@ export function mergeCalendarDays(
     if (codes.length > 0) merged[key] = [...codes]
   }
   return merged
+}
+
+export function sameSnapshot(a: CalendarSnapshot, b: CalendarSnapshot) {
+  return sameCalendarDays(a.days, b.days) && sameDayNotes(a.notes, b.notes)
+}
+
+export function mergeSnapshots(
+  base: CalendarSnapshot,
+  local: CalendarSnapshot,
+  remote: CalendarSnapshot
+): CalendarSnapshot {
+  return {
+    days: mergeCalendarDays(base.days, local.days, remote.days),
+    notes: mergeDayNotes(base.notes, local.notes, remote.notes),
+  }
 }

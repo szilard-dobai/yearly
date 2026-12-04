@@ -115,6 +115,7 @@ Done: the Terms are governed by Romanian law, `hello@yearly.world` forwards to t
 ## Calendar sync
 
 - **What's stored:** one row per account in `calendar`, holding a map from day to countries, such as `{"2026-03-10": ["FR", "DE"]}`. Days are plain dates rather than timestamps, so a trip lands on the same day on a device in any timezone. Each device converts them to its own local dates.
+- **Day notes:** signed-in people can write a note of up to 200 characters on any day, with or without countries, in the day panel. Notes live in the same row (`notes`, a map from day to text) and in local storage under `yearly-day-notes`, apart from the visits, so undoing a visit change never touches a note and an older tab saving visits can't drop them. Days with a note get a dot on the calendar. Signed-out visitors see a sign-in link in the day panel instead, and notes never appear in exports, videos, usage events or admin.
 - **When it syncs:**
   - When a signed-in person opens `/create` or `/account`.
   - About a second after each change on `/create`.
@@ -123,13 +124,16 @@ Done: the Terms are governed by Romanian law, `hello@yearly.world` forwards to t
   - Each save carries the version it was based on. If the account has moved on, the API answers 409 with the latest copy.
   - The device then merges three copies day by day: its own, the account's, and the last one both agreed on, which it keeps in local storage.
   - A change made on only one side wins. If both sides changed the same day, removals and additions are combined, keeping this device's countries first when a day would have more than two.
+  - Notes merge the same way, day by day. If both sides changed the same day's note, this device's note wins.
+  - A save without `notes` (a tab still running code from before notes) keeps the account's notes.
   - Edits made while a save is in flight are kept.
 - **First sign-in on a device:**
   - Usually silent: when one side is empty, or the device adds nothing the account lacks, the two are simply combined.
   - Otherwise people are asked once: "This device has trips that aren't in your account". The dialog shows how many days each side has and warns about days that would have more than two countries.
   - **Add them to my account** combines both, keeping this device's countries on crowded days. **Use my account only** replaces this device's trips with the account's.
   - The dialog can't be dismissed without choosing, so a borrowed device's trips never end up in someone's account by accident.
-- **Signing out:** removes the trips from the device if they're saved in the account. Changes that never reached the account stay on the device.
+- **Signing out:** removes the trips and notes from the device if they're saved in the account. Changes that never reached the account stay on the device.
+- **Deleting the account:** keeps the device's trips but removes its notes, which are only shown while signed in.
 - **Database load:** only signed-in people call `/api/calendar`, so anonymous visitors never wake the database. It checks the session in the database rather than the 5-minute cookie, so a deleted account or a signed-out session can't keep saving.
 
 ## Alternatives considered

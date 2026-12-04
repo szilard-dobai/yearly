@@ -190,6 +190,9 @@ const EVENT_GROUP_BY_TYPE: Record<
   badges_teaser_click: 'badges',
   map_view_change: 'map',
   map_teaser_click: 'map',
+  day_note_added: 'trips',
+  day_note_removed: 'trips',
+  day_note_teaser_click: 'trips',
 }
 
 export function getEventGroup(type: string): EventGroup {
@@ -265,6 +268,9 @@ export const EVENT_LABELS: Record<TrackingEventType, string> = {
   map_view_change: 'World map view changed',
   map_export_click: 'Map export clicked',
   map_teaser_click: 'World map teaser: sign in',
+  day_note_added: 'Day note added',
+  day_note_removed: 'Day note removed',
+  day_note_teaser_click: 'Day note teaser: sign in',
 }
 
 export function getEventLabel(type: string): string {

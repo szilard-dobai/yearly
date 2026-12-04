@@ -59,6 +59,12 @@ import {
 import { CalendarAccountContext } from '@/lib/calendar-sync/CalendarAccountContext'
 import { useCalendarSync } from '@/lib/calendar-sync/useCalendarSync'
 import {
+  type DayNotes,
+  loadDayNotes,
+  saveDayNotes,
+  setDayNote,
+} from '@/lib/day-notes'
+import {
   ACCOUNT_PROMPT_MIN_DAYS,
   useAccountPromptDismissed,
 } from '@/lib/hooks/useAccountPrompt'
@@ -73,7 +79,7 @@ import { useImageExport } from '@/lib/hooks/useImageExport'
 import { useMonthlyExport } from '@/lib/hooks/useMonthlyExport'
 import { useStatisticsExport } from '@/lib/hooks/useStatisticsExport'
 import { useTodayKey } from '@/lib/hooks/useTodayKey'
-import { type DaySelection, toDayKey } from '@/lib/selection'
+import { type DaySelection, isSingleDay, toDayKey } from '@/lib/selection'
 import { loadCalendarData, saveCalendarData } from '@/lib/storage'
 import { trackEvent } from '@/lib/tracking'
 import type { YearChangeSource } from '@/lib/tracking/types'
@@ -124,6 +130,10 @@ function getInitialData(): CalendarData {
   return loadCalendarData() || { visits: [] }
 }
 
+function getInitialNotes(): DayNotes {
+  return typeof window === 'undefined' ? {} : loadDayNotes()
+}
+
 function pluralDays(count: number) {
   return `${count} ${count === 1 ? 'day' : 'days'}`
 }
@@ -133,6 +143,7 @@ function Create() {
     new Date().getFullYear()
   )
   const [calendarData, setCalendarData] = useState<CalendarData>(getInitialData)
+  const [dayNotes, setDayNotes] = useState<DayNotes>(getInitialNotes)
   const [undoStack, setUndoStack] = useState<CalendarData[]>([])
   const [isMobileAddDialogOpen, setIsMobileAddDialogOpen] = useState(false)
   const [selection, setSelection] = useState<DaySelection | null>(null)
@@ -257,17 +268,23 @@ function Create() {
     }
   }, [videoSalesEnabled])
 
-  const handleRemoteChange = useCallback((newData: CalendarData) => {
-    setUndoStack([])
-    setCalendarData(newData)
-    saveCalendarData(newData)
-  }, [])
+  const handleRemoteChange = useCallback(
+    (newData: CalendarData, notes: DayNotes) => {
+      setUndoStack([])
+      setCalendarData(newData)
+      saveCalendarData(newData)
+      setDayNotes(notes)
+      saveDayNotes(notes)
+    },
+    []
+  )
 
   const accountPromptDismissed = useAccountPromptDismissed()
   const [accountPromptDone, setAccountPromptDone] = useState(false)
   const accountPromptSeenRef = useRef(false)
   const calendarSync = useCalendarSync({
     calendarData,
+    notes: dayNotes,
     onRemoteChange: handleRemoteChange,
   })
 
@@ -285,6 +302,22 @@ function Create() {
     () => (signedIn ? buildDayMap(calendarData.visits) : null),
     [signedIn, calendarData.visits]
   )
+  const notedDays = useMemo(
+    () => (signedIn ? new Set(Object.keys(dayNotes)) : null),
+    [signedIn, dayNotes]
+  )
+  const noteDay = selection && isSingleDay(selection) ? selection.anchor : null
+
+  const handleNoteChange = (dayKey: string, text: string) => {
+    const next = setDayNote(dayNotes, dayKey, text)
+    if (next === dayNotes) return
+    const had = Object.hasOwn(dayNotes, dayKey)
+    const has = Object.hasOwn(next, dayKey)
+    if (had !== has) trackEvent(has ? 'day_note_added' : 'day_note_removed')
+    setDayNotes(next)
+    saveDayNotes(next)
+  }
+
   const allTimeCountryCount = useMemo(
     () => new Set(calendarData.visits.map((v) => v.countryCode)).size,
     [calendarData.visits]
@@ -513,6 +546,7 @@ function Create() {
                   <CalendarGrid
                     year={selectedYear}
                     calendarData={calendarData}
+                    notedDays={notedDays}
                     selection={selection}
                     onSelectionChange={handleSelectionChange}
                     onMonthExport={handleMonthExport}
@@ -791,6 +825,15 @@ function Create() {
                 onRemove={handleRemoveFromSelection}
                 onReorder={handleReorderOnSelection}
                 onClose={clearSelection}
+                note={
+                  signedIn && noteDay
+                    ? {
+                        value: dayNotes[noteDay] ?? '',
+                        onChange: (text) => handleNoteChange(noteDay, text),
+                      }
+                    : undefined
+                }
+                showNoteTeaser={calendarSync.sessionChecked && !signedIn}
               />
             </motion.div>
           )}

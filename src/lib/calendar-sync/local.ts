@@ -1,12 +1,23 @@
+import { loadDayNotes, saveDayNotes } from '@/lib/day-notes'
 import { loadCalendarData, saveCalendarData } from '@/lib/storage'
-import { type CalendarDays, fromCalendarDays, toCalendarDays } from './days'
+import {
+  type CalendarDays,
+  type CalendarSnapshot,
+  fromCalendarDays,
+  toCalendarDays,
+} from './days'
 
 export function readStoredDays(): CalendarDays {
   return toCalendarDays(loadCalendarData()?.visits ?? [])
 }
 
-export function writeStoredDays(days: CalendarDays) {
+export function readStoredCalendar(): CalendarSnapshot {
+  return { days: readStoredDays(), notes: loadDayNotes() }
+}
+
+export function writeStoredCalendar({ days, notes }: CalendarSnapshot) {
   saveCalendarData({
     visits: fromCalendarDays(days, loadCalendarData()?.visits ?? []),
   })
+  saveDayNotes(notes)
 }

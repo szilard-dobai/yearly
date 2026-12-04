@@ -67,6 +67,9 @@ export const TRACKING_EVENT_TYPES = [
   'map_view_change',
   'map_export_click',
   'map_teaser_click',
+  'day_note_added',
+  'day_note_removed',
+  'day_note_teaser_click',
 ] as const
 
 export type TrackingEventType = (typeof TRACKING_EVENT_TYPES)[number]

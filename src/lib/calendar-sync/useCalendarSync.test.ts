@@ -1,3 +1,4 @@
+import type { DayNotes } from '@/lib/day-notes'
 import type { CalendarData } from '@/lib/types'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -19,7 +20,7 @@ vi.mock('@/lib/tracking', () => ({ trackEvent }))
 const D1 = '2026-03-10'
 const D2 = '2026-03-11'
 
-let server: { days: CalendarDays; version: number }
+let server: { days: CalendarDays; notes: DayNotes; version: number }
 let failRequests = false
 const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
   if (failRequests) return new Response('{}', { status: 500 })
@@ -28,7 +29,11 @@ const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
     if (body.baseVersion !== server.version) {
       return new Response(JSON.stringify(server), { status: 409 })
     }
-    server = { days: body.days, version: server.version + 1 }
+    server = {
+      days: body.days,
+      notes: body.notes,
+      version: server.version + 1,
+    }
     return new Response(JSON.stringify({ version: server.version }))
   }
   return new Response(JSON.stringify(server))
@@ -43,11 +48,12 @@ function calendar(...days: [string, string][]): CalendarData {
   }
 }
 
-function renderSync(initial: CalendarData) {
+function renderSync(initial: CalendarData, notes: DayNotes = {}) {
   const onRemoteChange = vi.fn()
   const hook = renderHook(
-    ({ data }) => useCalendarSync({ calendarData: data, onRemoteChange }),
-    { initialProps: { data: initial } }
+    ({ data, notes }) =>
+      useCalendarSync({ calendarData: data, notes, onRemoteChange }),
+    { initialProps: { data: initial, notes } }
   )
   return { ...hook, onRemoteChange }
 }
@@ -55,7 +61,7 @@ function renderSync(initial: CalendarData) {
 describe('useCalendarSync', () => {
   beforeEach(() => {
     clearSyncState()
-    server = { days: {}, version: 0 }
+    server = { days: {}, notes: {}, version: 0 }
     failRequests = false
     vi.stubGlobal('fetch', fetchMock)
     getSession.mockResolvedValue({
@@ -86,7 +92,7 @@ describe('useCalendarSync', () => {
       id: 'ana',
       email: 'ana@example.com',
     })
-    expect(server).toEqual({ days: { [D1]: ['FR'] }, version: 1 })
+    expect(server).toEqual({ days: { [D1]: ['FR'] }, notes: {}, version: 1 })
     expect(trackEvent).toHaveBeenCalledWith('account_calendar_linked', {
       choice: 'auto',
       source: 'create',
@@ -94,7 +100,7 @@ describe('useCalendarSync', () => {
   })
 
   it('brings the account’s trips onto an empty device', async () => {
-    server = { days: { [D1]: ['FR'], [D2]: ['DE'] }, version: 3 }
+    server = { days: { [D1]: ['FR'], [D2]: ['DE'] }, notes: {}, version: 3 }
     const { result, onRemoteChange } = renderSync({ visits: [] })
 
     await waitFor(() => expect(result.current.status).toBe('saved'))
@@ -108,7 +114,7 @@ describe('useCalendarSync', () => {
   })
 
   it('asks before adding this device’s trips to an account that has its own', async () => {
-    server = { days: { [D2]: ['DE'] }, version: 3 }
+    server = { days: { [D2]: ['DE'] }, notes: {}, version: 3 }
     const { result, onRemoteChange } = renderSync(calendar([D1, 'FR']))
 
     await waitFor(() => expect(result.current.firstSyncRequest).not.toBeNull())
@@ -124,20 +130,40 @@ describe('useCalendarSync', () => {
     expect(result.current.firstSyncRequest).toBeNull()
     const applied: CalendarData = onRemoteChange.mock.calls[0][0]
     expect(applied.visits.map((v) => v.countryCode)).toEqual(['DE'])
-    expect(server).toEqual({ days: { [D2]: ['DE'] }, version: 3 })
+    expect(server).toEqual({ days: { [D2]: ['DE'] }, notes: {}, version: 3 })
   })
 
   it('saves later changes after a short pause', async () => {
     const { result, rerender } = renderSync(calendar([D1, 'FR']))
     await waitFor(() => expect(result.current.status).toBe('saved'))
 
-    rerender({ data: calendar([D1, 'FR'], [D2, 'IT']) })
+    rerender({ data: calendar([D1, 'FR'], [D2, 'IT']), notes: {} })
 
     await waitFor(
       () => expect(server.days).toEqual({ [D1]: ['FR'], [D2]: ['IT'] }),
       { timeout: 3000 }
     )
     expect(loadSyncState()?.version).toBe(2)
+  })
+
+  it('saves a new note after a short pause', async () => {
+    const { result, rerender } = renderSync(calendar([D1, 'FR']))
+    await waitFor(() => expect(result.current.status).toBe('saved'))
+
+    rerender({ data: calendar([D1, 'FR']), notes: { [D1]: 'Paris' } })
+
+    await waitFor(() => expect(server.notes).toEqual({ [D1]: 'Paris' }), {
+      timeout: 3000,
+    })
+    expect(server.days).toEqual({ [D1]: ['FR'] })
+  })
+
+  it('brings the account’s notes onto the device', async () => {
+    server = { days: { [D1]: ['FR'] }, notes: { [D1]: 'Paris' }, version: 3 }
+    const { result, onRemoteChange } = renderSync({ visits: [] })
+
+    await waitFor(() => expect(result.current.status).toBe('saved'))
+    expect(onRemoteChange.mock.calls[0][1]).toEqual({ [D1]: 'Paris' })
   })
 
   it('shows an error and keeps the trips on the device when saving fails', async () => {
@@ -162,12 +188,12 @@ describe('useCalendarSync', () => {
     await act(() => vi.advanceTimersByTimeAsync(RETRY_DELAY_MS))
 
     await waitFor(() => expect(result.current.status).toBe('saved'))
-    expect(server).toEqual({ days: { [D1]: ['FR'] }, version: 1 })
+    expect(server).toEqual({ days: { [D1]: ['FR'] }, notes: {}, version: 1 })
   })
 
   it('picks up a sign-in made on the page and is ready once the first sync is answered', async () => {
     getSession.mockResolvedValueOnce({ data: null })
-    server = { days: { [D2]: ['DE'] }, version: 3 }
+    server = { days: { [D2]: ['DE'] }, notes: {}, version: 3 }
     const { result } = renderSync(calendar([D1, 'FR']))
     await waitFor(() => expect(result.current.sessionChecked).toBe(true))
     expect(result.current.ready).toBe(false)

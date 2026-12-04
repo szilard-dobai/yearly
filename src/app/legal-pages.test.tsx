@@ -73,8 +73,12 @@ describe('privacy, terms and footer', () => {
         screen.getByText(/scrambled copy of the address/)
       ).toBeInTheDocument()
       expect(
-        screen.getByText(/Neon stores accounts and saved trips/)
+        screen.getByText(/Neon stores accounts, saved trips and day notes/)
       ).toBeInTheDocument()
+      expect(
+        screen.getByText(/you can also add a short note to any day/)
+      ).toBeInTheDocument()
+      expect(screen.getByText(/never the note or the day/)).toBeInTheDocument()
       expect(
         screen.getByText(
           /Resend sends sign-in codes, the year-end reminder email and the video launch email/
@@ -118,7 +122,8 @@ describe('privacy, terms and footer', () => {
     render(<PrivacyPage />)
     render(TermsPage())
 
-    expect(screen.getAllByText('Last updated 1 December 2026')).toHaveLength(2)
+    expect(screen.getByText('Last updated 4 December 2026')).toBeInTheDocument()
+    expect(screen.getByText('Last updated 1 December 2026')).toBeInTheDocument()
   })
 
   it('links the videos page from the footer', () => {

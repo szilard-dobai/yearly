@@ -1,11 +1,12 @@
+import { dayNotesSchema } from '@/lib/day-notes'
 import { z } from 'zod'
 import {
-  type CalendarDays,
   calendarDaysSchema,
+  type CalendarSnapshot,
   type FirstSyncSummary,
-  mergeCalendarDays,
+  mergeSnapshots,
   type RemoteCalendar,
-  sameCalendarDays,
+  sameSnapshot,
   summarizeFirstSync,
 } from './days'
 
@@ -16,10 +17,12 @@ const syncStateSchema = z.object({
   userId: z.string().min(1),
   version: z.number().int().min(0),
   base: calendarDaysSchema,
+  baseNotes: dayNotesSchema.default({}),
 })
 
 const remoteCalendarSchema = z.object({
   days: calendarDaysSchema,
+  notes: dayNotesSchema.default({}),
   version: z.number().int().min(0),
 })
 
@@ -45,7 +48,7 @@ export type PushResult =
 
 export interface CalendarApi {
   fetch: () => Promise<RemoteCalendar>
-  push: (days: CalendarDays, baseVersion: number) => Promise<PushResult>
+  push: (calendar: CalendarSnapshot, baseVersion: number) => Promise<PushResult>
 }
 
 export function loadSyncState(): SyncState | null {
@@ -73,9 +76,13 @@ export function clearSyncState() {
   } catch {}
 }
 
-export function needsSync(userId: string, local: CalendarDays) {
+export function syncedSnapshot(state: SyncState): CalendarSnapshot {
+  return { days: state.base, notes: state.baseNotes }
+}
+
+export function needsSync(userId: string, local: CalendarSnapshot) {
   const state = loadSyncState()
-  return state?.userId !== userId || !sameCalendarDays(local, state.base)
+  return state?.userId !== userId || !sameSnapshot(local, syncedSnapshot(state))
 }
 
 async function readJson(response: Response) {
@@ -91,11 +98,11 @@ export const calendarApi: CalendarApi = {
     const response = await fetch('/api/calendar', { cache: 'no-store' })
     return remoteCalendarSchema.parse(await readJson(response))
   },
-  async push(days, baseVersion) {
+  async push({ days, notes }, baseVersion) {
     const response = await fetch('/api/calendar', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ days, baseVersion }),
+      body: JSON.stringify({ days, notes, baseVersion }),
     })
     const body = await readJson(response)
     if (response.status === 409) {
@@ -108,8 +115,8 @@ export const calendarApi: CalendarApi = {
 interface SyncOptions {
   userId: string
   refresh: boolean
-  readLocal: () => CalendarDays
-  writeLocal: (days: CalendarDays) => void
+  readLocal: () => CalendarSnapshot
+  writeLocal: (calendar: CalendarSnapshot) => void
   chooseFirstSync?: (summary: FirstSyncSummary) => Promise<FirstSyncChoice>
   api?: CalendarApi
 }
@@ -124,13 +131,13 @@ export async function runCalendarSync({
 }: SyncOptions): Promise<SyncResult> {
   const state = loadSyncState()
   const mine = state?.userId === userId ? state : null
-  const base = mine?.base ?? {}
+  const base = mine ? syncedSnapshot(mine) : { days: {}, notes: {} }
   const local = readLocal()
   let firstSync: SyncResult['firstSync'] = mine ? null : 'auto'
 
   let remote: RemoteCalendar
   if (mine && !refresh) {
-    if (sameCalendarDays(local, base)) return { pending: false, firstSync }
+    if (sameSnapshot(local, base)) return { pending: false, firstSync }
     const pushed = await api.push(local, mine.version)
     if (pushed.ok) {
       return finish(local, pushed.version)
@@ -139,19 +146,19 @@ export async function runCalendarSync({
   } else {
     remote = await api.fetch()
     if (!mine && chooseFirstSync) {
-      const summary = summarizeFirstSync(local, remote.days)
+      const summary = summarizeFirstSync(local.days, remote.days)
       if (summary.newDays > 0 && summary.accountDays > 0) {
         firstSync = await chooseFirstSync(summary)
         if (firstSync === 'account') {
-          return finish(remote.days, remote.version)
+          return finish(remote, remote.version)
         }
       }
     }
   }
 
   for (let attempt = 0; ; attempt++) {
-    const merged = mergeCalendarDays(base, local, remote.days)
-    if (sameCalendarDays(merged, remote.days)) {
+    const merged = mergeSnapshots(base, local, remote)
+    if (sameSnapshot(merged, remote)) {
       return finish(merged, remote.version)
     }
     const pushed = await api.push(merged, remote.version)
@@ -162,13 +169,20 @@ export async function runCalendarSync({
     remote = pushed.remote
   }
 
-  function finish(saved: CalendarDays, version: number) {
+  function finish(saved: CalendarSnapshot, version: number) {
     const current = readLocal()
-    const next = sameCalendarDays(current, local)
+    const next = sameSnapshot(current, local)
       ? saved
-      : mergeCalendarDays(local, current, saved)
-    if (!sameCalendarDays(next, current)) writeLocal(next)
-    saveSyncState({ userId, version, base: saved })
-    return { pending: !sameCalendarDays(next, saved), firstSync }
+      : mergeSnapshots(local, current, saved)
+    if (!sameSnapshot(next, current)) {
+      writeLocal({ days: next.days, notes: next.notes })
+    }
+    saveSyncState({
+      userId,
+      version,
+      base: saved.days,
+      baseNotes: saved.notes,
+    })
+    return { pending: !sameSnapshot(next, saved), firstSync }
   }
 }

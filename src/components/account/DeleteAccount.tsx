@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth/client'
 import { forgetSyncedCalendar } from '@/lib/calendar-sync/sign-out'
 import { clearSyncState } from '@/lib/calendar-sync/sync'
+import { clearDayNotes } from '@/lib/day-notes'
 import { trackEvent } from '@/lib/tracking'
 import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -35,6 +36,7 @@ export default function DeleteAccount() {
       return
     }
     clearSyncState()
+    clearDayNotes()
     trackEvent('account_deleted')
     router.replace('/')
     router.refresh()
@@ -49,8 +51,8 @@ export default function DeleteAccount() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-gray-600 dark:text-zinc-400">
-        Deletes your account, your email address and the trips saved to it.
-        Trips on this device stay here.
+        Deletes your account, your email address and the trips and day notes
+        saved to it. Trips on this device stay here.
       </p>
 
       <AlertDialog
@@ -69,9 +71,9 @@ export default function DeleteAccount() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This deletes your account and the trips saved to it, and it
-              can&apos;t be undone. Trips on this device stay here, so you can
-              keep using <ProductName /> without an account.
+              This deletes your account and the trips and day notes saved to it,
+              and it can&apos;t be undone. Trips on this device stay here, so
+              you can keep using <ProductName /> without an account.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

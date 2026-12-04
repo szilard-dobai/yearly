@@ -1,6 +1,7 @@
 import type { Database } from '@/lib/db'
 import { calendars } from '@/lib/db/schema'
 import { and, eq, sql } from 'drizzle-orm'
+import type { DayNotes } from '@/lib/day-notes'
 import type { CalendarDays, RemoteCalendar } from './days'
 
 export type SaveResult =
@@ -12,29 +13,34 @@ export async function getCalendar(
   userId: string
 ): Promise<RemoteCalendar> {
   const [row] = await db
-    .select({ days: calendars.days, version: calendars.version })
+    .select({
+      days: calendars.days,
+      notes: calendars.notes,
+      version: calendars.version,
+    })
     .from(calendars)
     .where(eq(calendars.userId, userId))
-  return row ?? { days: {}, version: 0 }
+  return row ?? { days: {}, notes: {}, version: 0 }
 }
 
 export async function saveCalendar(
   db: Database,
   userId: string,
-  days: CalendarDays,
+  { days, notes }: { days: CalendarDays; notes?: DayNotes },
   baseVersion: number
 ): Promise<SaveResult> {
   const saved =
     baseVersion === 0
       ? await db
           .insert(calendars)
-          .values({ userId, days, version: 1 })
+          .values({ userId, days, notes: notes ?? {}, version: 1 })
           .onConflictDoNothing()
           .returning({ version: calendars.version })
       : await db
           .update(calendars)
           .set({
             days,
+            ...(notes && { notes }),
             version: sql`${calendars.version} + 1`,
             updatedAt: sql`now()`,
           })

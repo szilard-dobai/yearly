@@ -1,6 +1,7 @@
 'use client'
 
 import CountryPickerDialog from '@/components/CountryPickerDialog'
+import { DayNoteField, DayNoteTeaser } from '@/components/DayNote'
 import { Flag } from '@/components/Emoji'
 import { Button } from '@/components/ui/button'
 import { getCountryByCode } from '@/lib/countries'
@@ -44,6 +45,8 @@ interface DaySelectionPanelProps {
   onRemove: (days: Date[], countryCode?: string) => void
   onReorder: (days: Date[], order: string[], method: ReorderMethod) => void
   onClose: () => void
+  note?: { value: string; onChange: (text: string) => void }
+  showNoteTeaser?: boolean
 }
 
 const chipClassName =
@@ -157,6 +160,8 @@ export default function DaySelectionPanel({
   onRemove,
   onReorder,
   onClose,
+  note,
+  showNoteTeaser = false,
 }: DaySelectionPanelProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [emptyOnly, setEmptyOnly] = useState(false)
@@ -418,6 +423,13 @@ export default function DaySelectionPanel({
           </>
         )}
       </div>
+
+      {single &&
+        (note ? (
+          <DayNoteField value={note.value} onChange={note.onChange} />
+        ) : (
+          showNoteTeaser && <DayNoteTeaser />
+        ))}
 
       <CountryPickerDialog
         open={pickerOpen}

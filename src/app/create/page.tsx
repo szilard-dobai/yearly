@@ -31,6 +31,7 @@ import WorldMapCard from '@/components/map/WorldMapCard'
 import StatisticsExportButton from '@/components/StatisticsExportButton'
 import UndoToast from '@/components/UndoToast'
 import YearCompareDialog from '@/components/YearCompareDialog'
+import YearPicker from '@/components/YearPicker'
 import { Button } from '@/components/ui/button'
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DarkCard, StandardCard } from '@/components/ui/card-variants'
@@ -75,6 +76,7 @@ import { useTodayKey } from '@/lib/hooks/useTodayKey'
 import { type DaySelection, toDayKey } from '@/lib/selection'
 import { loadCalendarData, saveCalendarData } from '@/lib/storage'
 import { trackEvent } from '@/lib/tracking'
+import type { YearChangeSource } from '@/lib/tracking/types'
 import { buildDayMap } from '@/lib/trips'
 import type { CalendarData } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -121,8 +123,6 @@ function getInitialData(): CalendarData {
   }
   return loadCalendarData() || { visits: [] }
 }
-
-const YEAR_OFFSETS = [-1, 0, 1, 2, 3]
 
 function pluralDays(count: number) {
   return `${count} ${count === 1 ? 'day' : 'days'}`
@@ -289,6 +289,10 @@ function Create() {
     () => new Set(calendarData.visits.map((v) => v.countryCode)).size,
     [calendarData.visits]
   )
+  const yearsWithTrips = useMemo(
+    () => new Set(calendarData.visits.map((v) => v.date.getFullYear())),
+    [calendarData.visits]
+  )
   const [unlockedOpen, setUnlockedOpen] = useState(false)
 
   const handleDataChange = useCallback(
@@ -413,11 +417,11 @@ function Create() {
     }
   }, [selection])
 
-  const handleYearChange = (value: string) => {
-    const newYear = Number(value)
+  const handleYearChange = (newYear: number, via: YearChangeSource) => {
     trackEvent('year_changed', {
       fromYear: selectedYear,
       toYear: newYear,
+      via,
     })
     setSelectedYear(newYear)
     setSelection(null)
@@ -486,24 +490,11 @@ function Create() {
   return (
     <CalendarAccountContext value={calendarSync}>
       <Header>
-        <Select
-          value={selectedYear.toString()}
-          onValueChange={handleYearChange}
-        >
-          <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Select year" />
-          </SelectTrigger>
-          <SelectContent>
-            {YEAR_OFFSETS.map((offset) => {
-              const year = new Date().getFullYear() + offset
-              return (
-                <SelectItem key={year} value={year.toString()}>
-                  {year}
-                </SelectItem>
-              )
-            })}
-          </SelectContent>
-        </Select>
+        <YearPicker
+          year={selectedYear}
+          yearsWithTrips={yearsWithTrips}
+          onChange={handleYearChange}
+        />
       </Header>
 
       <FirstSyncDialog request={calendarSync.firstSyncRequest} />

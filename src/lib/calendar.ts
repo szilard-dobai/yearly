@@ -5,12 +5,21 @@
 import dayjs from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
 import isLeapYear from 'dayjs/plugin/isLeapYear'
+import { FIRST_YEAR, YEARS_AHEAD } from './constants'
 import { toDayKey } from './selection'
 import type { CountryVisit } from './types'
 
 // Enable plugins
 dayjs.extend(isBetween)
 dayjs.extend(isLeapYear)
+
+export function calendarYears(today = new Date()): number[] {
+  const lastYear = today.getFullYear() + YEARS_AHEAD
+  return Array.from(
+    { length: lastYear - FIRST_YEAR + 1 },
+    (_, index) => FIRST_YEAR + index
+  )
+}
 
 /**
  * Get all days in a specific year

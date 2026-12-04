@@ -42,3 +42,7 @@ export const EXPORT_BACKGROUND = {
   light: '#ffffff',
   dark: '#000000',
 } as const
+
+export const FIRST_YEAR = 2000
+export const YEARS_AHEAD = 3
+export const MAX_CALENDAR_YEARS = 50

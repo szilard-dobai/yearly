@@ -94,9 +94,12 @@ export interface HomepageCtaClickMetadata {
     | 'video_teaser_details'
 }
 
+export type YearChangeSource = 'arrow' | 'grid'
+
 export interface YearChangedMetadata {
   fromYear: number
   toYear: number
+  via?: YearChangeSource
 }
 
 export type VisitSource = 'form' | 'calendar'

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
+import { calendarYears, getDaysInYear } from './calendar'
 import {
   saveCalendarData,
   loadCalendarData,
@@ -67,6 +68,20 @@ describe('storage utilities', () => {
         countryCode: index % 2 === 0 ? 'FR' : 'DE',
         date: new Date(2024, 0, 1 + Math.floor(index / 2)),
       }))
+
+      saveCalendarData({ visits })
+
+      expect(loadCalendarData()?.visits).toHaveLength(visits.length)
+    })
+
+    it('should load two countries on every day of every year the picker offers', () => {
+      const years = calendarYears()
+      const visits = years.flatMap((year) =>
+        getDaysInYear(year).flatMap((date) => [
+          { id: `${date.getTime()}-FR`, countryCode: 'FR', date },
+          { id: `${date.getTime()}-DE`, countryCode: 'DE', date },
+        ])
+      )
 
       saveCalendarData({ visits })
 

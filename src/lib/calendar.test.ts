@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  calendarYears,
   getDaysInYear,
   expandDateRange,
   countriesByDay,
@@ -12,9 +13,24 @@ import {
   formatDate,
   getCountryCodesByDay,
 } from './calendar'
+import { MAX_CALENDAR_YEARS } from './constants'
 import type { CountryVisit } from './types'
 
 describe('calendar utilities', () => {
+  describe('calendarYears', () => {
+    it('runs from 2000 to three years ahead', () => {
+      const years = calendarYears(new Date(2026, 11, 31))
+
+      expect(years[0]).toBe(2000)
+      expect(years.at(-1)).toBe(2029)
+      expect(years).toHaveLength(30)
+    })
+
+    it('offers no more years than a saved calendar can hold', () => {
+      expect(calendarYears().length).toBeLessThanOrEqual(MAX_CALENDAR_YEARS)
+    })
+  })
+
   describe('getDaysInYear', () => {
     it('should return 365 days for non-leap year', () => {
       const days = getDaysInYear(2023)

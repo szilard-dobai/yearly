@@ -22,7 +22,32 @@ describe('Settings', () => {
       renderWithSettings(<Settings {...defaultProps} />)
 
       expect(screen.queryByText(/flag/i)).not.toBeInTheDocument()
-      expect(screen.getAllByRole('switch')).toHaveLength(2)
+      expect(screen.getAllByRole('switch')).toHaveLength(3)
+    })
+  })
+
+  describe('Show weekdays', () => {
+    it('is off by default', () => {
+      localStorage.clear()
+      renderWithSettings(<Settings {...defaultProps} />)
+
+      expect(
+        screen.getByRole('switch', { name: /show weekdays/i })
+      ).not.toBeChecked()
+    })
+
+    it('saves the choice', async () => {
+      localStorage.clear()
+      const user = userEvent.setup()
+      renderWithSettings(<Settings {...defaultProps} />)
+      const toggle = screen.getByRole('switch', { name: /show weekdays/i })
+
+      await user.click(toggle)
+
+      expect(toggle).toBeChecked()
+      expect(
+        JSON.parse(localStorage.getItem('countries-in-year-settings') ?? '{}')
+      ).toMatchObject({ showWeekdays: true })
     })
   })
 

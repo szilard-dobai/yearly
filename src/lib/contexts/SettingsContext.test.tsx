@@ -43,6 +43,7 @@ describe('SettingsProvider', () => {
       weekStartsOn: 0,
       colorScheme: 'dark',
       highlightToday: false,
+      showWeekdays: false,
       exportFormat: 'feed',
     })
     await waitFor(() =>

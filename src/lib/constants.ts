@@ -38,6 +38,8 @@ export const DAYS_OF_WEEK = [
   { value: 0, label: 'Sunday' },
 ] as const
 
+export const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const
+
 export const EXPORT_BACKGROUND = {
   light: '#ffffff',
   dark: '#000000',

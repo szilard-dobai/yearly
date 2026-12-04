@@ -1,5 +1,10 @@
 import { getMonthData } from '../lib/calendar'
-import { MONTH_NAMES, MONTH_NAMES_SHORT } from '../lib/constants'
+import {
+  DAYS_OF_WEEK,
+  MONTH_NAMES,
+  MONTH_NAMES_SHORT,
+  WEEKDAY_LETTERS,
+} from '../lib/constants'
 import { useSettings } from '@/lib/contexts/SettingsContext'
 import { toDayKey } from '@/lib/selection'
 import DateCell from './DateCell'
@@ -28,6 +33,10 @@ export default function MonthGrid({
 }: MonthGridProps) {
   const { settings } = useSettings()
   const weeks = getMonthData(year, month, settings.weekStartsOn)
+  const weekdays = Array.from(
+    { length: 7 },
+    (_, i) => (settings.weekStartsOn + i) % 7
+  )
 
   return (
     <section
@@ -68,6 +77,20 @@ export default function MonthGrid({
         role="grid"
         aria-label={`${MONTH_NAMES_SHORT[month]} ${year} calendar`}
       >
+        {settings.showWeekdays && (
+          <div className="grid grid-cols-7 gap-0" role="row">
+            {weekdays.map((day) => (
+              <span
+                key={day}
+                role="columnheader"
+                aria-label={DAYS_OF_WEEK.find((d) => d.value === day)?.label}
+                className="pb-0.5 text-center text-[10px] font-medium text-gray-400 sm:text-xs dark:text-zinc-500"
+              >
+                {WEEKDAY_LETTERS[day]}
+              </span>
+            ))}
+          </div>
+        )}
         {weeks.map((week, weekIndex) => (
           <div key={weekIndex} className="grid grid-cols-7 gap-0" role="row">
             {week.map((date, dayIndex) => {

@@ -55,7 +55,15 @@ describe('MonthGrid', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
   })
+
+  function showWeekdays(weekStartsOn: number) {
+    localStorage.setItem(
+      'countries-in-year-settings',
+      JSON.stringify({ showWeekdays: true, weekStartsOn })
+    )
+  }
 
   describe('rendering', () => {
     it('renders month name and year', () => {
@@ -104,11 +112,44 @@ describe('MonthGrid', () => {
       })
     })
 
-    it('renders day-of-week headers', () => {
-      // MonthGrid doesn't render day headers, it only renders the month name and date cells
-      // This test is now outdated
-      expect(true).toBe(true)
+    it('leaves out the weekday letters unless the setting is on', () => {
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+        />
+      )
+
+      expect(screen.queryAllByRole('columnheader')).toHaveLength(0)
     })
+
+    it.each([
+      [1, 'MTWTFSS'],
+      [0, 'SMTWTFS'],
+      [6, 'SSMTWTF'],
+    ])(
+      'shows the weekday letters in week order when the week starts on day %i',
+      async (weekStartsOn, letters) => {
+        showWeekdays(weekStartsOn)
+        vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+        renderWithSettings(
+          <MonthGrid
+            year={2024}
+            month={0}
+            countriesByDay={calendar.countriesByDay(mockVisits)}
+          />
+        )
+
+        const headers = await screen.findAllByRole('columnheader')
+        expect(headers.map((header) => header.textContent).join('')).toBe(
+          letters
+        )
+      }
+    )
 
     it('renders correct number of weeks', () => {
       const mockWeeks = [
@@ -361,9 +402,27 @@ describe('MonthGrid', () => {
       expect(grid).toBeInTheDocument()
     })
 
-    it('day headers have role="columnheader"', () => {
-      // MonthGrid doesn't render day headers anymore
-      expect(true).toBe(true)
+    it('names each weekday letter in full for screen readers', async () => {
+      showWeekdays(1)
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+        />
+      )
+
+      expect(
+        await screen.findByRole('columnheader', { name: 'Monday' })
+      ).toHaveTextContent('M')
+      expect(
+        screen.getByRole('columnheader', { name: 'Thursday' })
+      ).toHaveTextContent('T')
+      expect(
+        screen.getByRole('columnheader', { name: 'Sunday' })
+      ).toHaveTextContent('S')
     })
 
     it('weeks have role="row"', () => {

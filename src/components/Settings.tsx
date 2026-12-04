@@ -87,6 +87,22 @@ export default function Settings({ year, visitCount, onReset }: SettingsProps) {
 
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5">
+          <Label htmlFor="show-weekdays">Show weekdays</Label>
+          <p className="text-sm text-muted-foreground">
+            Show M, T, W… above each month on the calendar
+          </p>
+        </div>
+        <Switch
+          id="show-weekdays"
+          checked={settings.showWeekdays}
+          onCheckedChange={(showWeekdays) =>
+            actions.updateSettings({ showWeekdays })
+          }
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-0.5">
           <Label htmlFor="usage-stats">Share usage stats</Label>
           <p className="text-sm text-muted-foreground">
             Helps us see which features people use. Stats use a random ID and

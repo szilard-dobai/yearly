@@ -1,6 +1,7 @@
 import { computeBadges } from '@/lib/badges'
 import { toDayMap, type DayMap } from '@/lib/trips'
 import { describe, expect, it } from 'vitest'
+import { slideTheme } from './assets'
 import { readRecapParam, recapSignInHref } from './link'
 import {
   buildRecapSlides,
@@ -160,6 +161,19 @@ describe('recap helpers', () => {
   it('rounds the share of the year', () => {
     expect(percentOfYear(87, 365)).toBe('24% of the year')
     expect(percentOfYear(2, 365)).toBe('less than 1% of the year')
+  })
+})
+
+describe('slideTheme', () => {
+  it('alternates from the first slide', () => {
+    expect([0, 1, 2, 3].map((i) => slideTheme(i, 'dark'))).toEqual([
+      'dark',
+      'light',
+      'dark',
+      'light',
+    ])
+    expect(slideTheme(0, 'light')).toBe('light')
+    expect(slideTheme(1, 'light')).toBe('dark')
   })
 })
 

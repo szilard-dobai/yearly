@@ -77,15 +77,12 @@ import {
   dismissCalendarHint,
   useCalendarHintDismissed,
 } from '@/lib/hooks/useCalendarHint'
-import { isDarkMode } from '@/lib/hooks/useExportImage'
 import { useImageExport } from '@/lib/hooks/useImageExport'
 import { useMonthlyExport } from '@/lib/hooks/useMonthlyExport'
 import { useStatisticsExport } from '@/lib/hooks/useStatisticsExport'
 import { useTodayKey } from '@/lib/hooks/useTodayKey'
 import { type DaySelection, isSingleDay, toDayKey } from '@/lib/selection'
 import { loadCalendarData, saveCalendarData } from '@/lib/storage'
-import { useSettings } from '@/lib/contexts/SettingsContext'
-import type { RecapTheme } from '@/lib/recap/assets'
 import { readRecapParam, removeRecapParam } from '@/lib/recap/link'
 import { buildRecapSlides } from '@/lib/recap/slides'
 import { trackEvent } from '@/lib/tracking'
@@ -352,10 +349,8 @@ function Create() {
   )
   const [unlockedOpen, setUnlockedOpen] = useState(false)
 
-  const { settings } = useSettings()
   const [recapOpen, setRecapOpen] = useState(false)
   const [recapSource, setRecapSource] = useState<RecapSource>('export_card')
-  const [recapTheme, setRecapTheme] = useState<RecapTheme>('dark')
   const recapParam = useSyncExternalStore(
     subscribeToNothing,
     getRecapParam,
@@ -377,7 +372,6 @@ function Create() {
 
   const openRecap = (source: RecapSource) => {
     setRecapSource(source)
-    setRecapTheme(isDarkMode(settings.colorScheme) ? 'dark' : 'light')
     setRecapOpen(true)
   }
 
@@ -1053,7 +1047,6 @@ function Create() {
         year={selectedYear}
         slides={recapSlides}
         signedIn={signedIn}
-        defaultTheme={recapTheme}
         source={recapSource}
       />
 

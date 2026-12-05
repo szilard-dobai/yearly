@@ -49,6 +49,11 @@ export const RECAP_PALETTES: Record<RecapTheme, RecapPalette> = {
   },
 }
 
+export function slideTheme(index: number, first: RecapTheme): RecapTheme {
+  if (index % 2 === 0) return first
+  return first === 'dark' ? 'light' : 'dark'
+}
+
 export interface RecapAssets {
   fonts: RecapFonts
   flags: ReadonlyMap<string, HTMLImageElement>

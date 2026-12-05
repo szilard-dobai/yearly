@@ -28,7 +28,7 @@ export interface UseExportImageReturn {
   imageDataUrl: string | null
 }
 
-export function isDarkMode(colorScheme: Settings['colorScheme']) {
+function isDarkMode(colorScheme: Settings['colorScheme']) {
   if (colorScheme === 'dark') return true
   if (colorScheme === 'light') return false
   return window.matchMedia('(prefers-color-scheme: dark)').matches

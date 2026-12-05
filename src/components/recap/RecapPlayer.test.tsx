@@ -4,6 +4,8 @@ import { buildRecapSlides } from '@/lib/recap/slides'
 import { render, screen, waitFor } from '@/test/test-utils'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderRecapVideo } from '@/lib/recap/encode'
+import { downloadFile } from '@/lib/videos/save'
 import RecapButton from './RecapButton'
 import RecapPlayer from './RecapPlayer'
 
@@ -29,6 +31,11 @@ vi.mock('@/lib/recap/encode', () => ({
   renderRecapImage: vi.fn(),
 }))
 
+vi.mock('@/lib/videos/save', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/videos/save')>()),
+  downloadFile: vi.fn(),
+}))
+
 const dayMap = toDayMap([
   ['2025-06-01', ['ES']],
   ['2026-03-10', ['FR']],
@@ -45,7 +52,6 @@ function renderPlayer(signedIn: boolean) {
       year={2026}
       slides={slides}
       signedIn={signedIn}
-      defaultTheme="dark"
       source="export_card"
     />
   )
@@ -139,13 +145,34 @@ describe('RecapPlayer', () => {
     ).toBeNull()
   })
 
-  it('switches between a dark and a light background', async () => {
+  it('swaps which slides are dark and which are light', async () => {
     renderPlayer(true)
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Use a light background' })
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Save all/ })).toBeEnabled()
     )
-    expect(
-      screen.getByRole('button', { name: 'Use a dark background' })
-    ).toBeInTheDocument()
+    vi.mocked(renderRecapVideo).mockResolvedValue({
+      blob: new Blob(['clip'], { type: 'video/mp4' }),
+      extension: 'mp4',
+    })
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Swap light and dark slides' })
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'This clip' }))
+    await waitFor(() =>
+      expect(trackEvent).toHaveBeenCalledWith('recap_save', {
+        year: 2026,
+        clips: 1,
+        scope: 'one',
+        format: 'video',
+        method: 'download',
+        firstTheme: 'light',
+      })
+    )
+    expect(vi.mocked(renderRecapVideo).mock.calls[0][2].background).toBe(
+      '#ffffff'
+    )
+    expect(vi.mocked(downloadFile).mock.calls[0][0].name).toBe(
+      'yearly-2026-recap-01-intro.mp4'
+    )
   })
 })

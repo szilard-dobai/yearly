@@ -6,6 +6,7 @@ import {
   loadRecapImages,
   loadRecapMap,
   RECAP_PALETTES,
+  slideTheme,
   type RecapAssets,
   type RecapTheme,
 } from '@/lib/recap/assets'
@@ -37,12 +38,11 @@ import {
   Download,
   Loader2,
   Lock,
-  Moon,
   Pause,
   Play,
   RotateCcw,
   Share2,
-  Sun,
+  SunMoon,
   X,
 } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
@@ -67,11 +67,25 @@ type SaveState =
   | { status: 'error'; scope: SaveScope }
 
 type Images = Omit<RecapAssets, 'map'>
+type Maps = Partial<Record<RecapTheme, HTMLImageElement>>
+
+interface Transition {
+  slide: RecapSlide
+  theme: RecapTheme
+  t: number
+  start: number
+  direction: 1 | -1
+}
 
 const TAP_MS = 250
+const TRANSITION_SECONDS = 0.45
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function easeInOut(p: number) {
+  return p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2
 }
 
 interface RecapPlayerProps {
@@ -80,7 +94,6 @@ interface RecapPlayerProps {
   year: number
   slides: RecapSlide[]
   signedIn: boolean
-  defaultTheme: RecapTheme
   source: RecapSource
 }
 
@@ -126,7 +139,6 @@ function RecapStage({
   year,
   slides,
   signedIn,
-  defaultTheme,
   source,
   onClose,
 }: RecapStageProps) {
@@ -134,11 +146,9 @@ function RecapStage({
   const reducedMotion = useReducedMotion() ?? false
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [theme, setTheme] = useState<RecapTheme>(defaultTheme)
+  const [first, setFirst] = useState<RecapTheme>('dark')
   const [images, setImages] = useState<Images | null>(null)
-  const [maps, setMaps] = useState<
-    Partial<Record<RecapTheme, HTMLImageElement>>
-  >({})
+  const [maps, setMaps] = useState<Maps>({})
   const [gate, setGate] = useState(false)
   const [format, setFormat] = useState<ClipFormat | null>(null)
   const [save, setSave] = useState<SaveState>({ status: 'idle' })
@@ -146,6 +156,7 @@ function RecapStage({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const barsRef = useRef<(HTMLSpanElement | null)[]>([])
   const clock = useRef({ elapsed: 0, holding: false })
+  const transition = useRef<Transition | null>(null)
   const press = useRef<{ time: number } | null>(null)
   const mapLoads = useRef<
     Partial<Record<RecapTheme, Promise<HTMLImageElement | null>>>
@@ -154,13 +165,15 @@ function RecapStage({
   const abort = useRef<AbortController | null>(null)
   const completed = useRef(false)
   const saving = save.status === 'rendering'
+  const mapIndex = slides.findIndex((slide) => slide.id === 'map')
+  const mapTheme = slideTheme(Math.max(0, mapIndex), first)
   const live = useRef({
     index,
     playable,
     slides,
     images,
-    map: maps[theme] ?? null,
-    theme,
+    maps,
+    first,
     paused: paused || saving,
     gate,
     reducedMotion,
@@ -172,8 +185,8 @@ function RecapStage({
       playable,
       slides,
       images,
-      map: maps[theme] ?? null,
-      theme,
+      maps,
+      first,
       paused: paused || saving,
       gate,
       reducedMotion,
@@ -216,16 +229,16 @@ function RecapStage({
   )
 
   useEffect(() => {
-    if (!signedIn) return
+    if (!signedIn || mapIndex < 0) return
     let cancelled = false
-    mapFor(theme).then((map) => {
+    mapFor(mapTheme).then((map) => {
       if (!cancelled && map)
-        setMaps((current) => ({ ...current, [theme]: map }))
+        setMaps((current) => ({ ...current, [mapTheme]: map }))
     })
     return () => {
       cancelled = true
     }
-  }, [signedIn, theme, mapFor])
+  }, [signedIn, mapIndex, mapTheme, mapFor])
 
   useEffect(() => {
     if (!signedIn) return
@@ -247,35 +260,63 @@ function RecapStage({
   }, [signedIn, index, slides.length, year])
 
   const goTo = useCallback((next: number) => {
+    const state = live.current
+    const fromIndex = state.gate ? 1 : state.index
+    const from = state.gate ? state.slides[1] : state.playable[state.index]
+    if (from && (next !== state.index || state.gate) && !state.reducedMotion) {
+      transition.current = {
+        slide: from,
+        theme: slideTheme(fromIndex, state.first),
+        t: state.gate
+          ? SETTLED_SECONDS + 1
+          : Math.min(clock.current.elapsed, SLIDE_SECONDS),
+        start: performance.now(),
+        direction: next > fromIndex ? 1 : -1,
+      }
+    }
     clock.current.elapsed = 0
-    live.current.index = next
+    state.index = next
     setIndex(next)
   }, [])
+
+  const showGate = useCallback(() => {
+    const state = live.current
+    const from = state.playable[state.index]
+    if (from && !state.reducedMotion) {
+      transition.current = {
+        slide: from,
+        theme: slideTheme(state.index, state.first),
+        t: Math.min(clock.current.elapsed, SLIDE_SECONDS),
+        start: performance.now(),
+        direction: 1,
+      }
+    }
+    clock.current.elapsed = SLIDE_SECONDS
+    state.gate = true
+    setGate(true)
+  }, [])
+
+  const leaveGate = useCallback(
+    (to: number) => {
+      goTo(to)
+      live.current.gate = false
+      setGate(false)
+    },
+    [goTo]
+  )
 
   const next = useCallback(() => {
     const { index: current, playable: list, gate: gated } = live.current
     if (gated) return
-    if (current < list.length - 1) {
-      goTo(current + 1)
-    } else if (!signedIn) {
-      clock.current.elapsed = SLIDE_SECONDS
-      live.current.gate = true
-      setGate(true)
-    }
-  }, [goTo, signedIn])
+    if (current < list.length - 1) goTo(current + 1)
+    else if (!signedIn) showGate()
+  }, [goTo, showGate, signedIn])
 
   const previous = useCallback(() => {
-    const { index: current } = live.current
-    live.current.gate = false
-    setGate(false)
-    goTo(Math.max(0, current - 1))
-  }, [goTo])
+    leaveGate(Math.max(0, live.current.index - 1))
+  }, [leaveGate])
 
-  const replay = useCallback(() => {
-    live.current.gate = false
-    setGate(false)
-    goTo(0)
-  }, [goTo])
+  const replay = useCallback(() => leaveGate(0), [leaveGate])
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d', { alpha: false })
@@ -290,20 +331,42 @@ function RecapStage({
       if (running && state.images) clock.current.elapsed += delta
 
       const elapsed = Math.min(clock.current.elapsed, SLIDE_SECONDS)
-      const palette = RECAP_PALETTES[state.theme]
+      const shownIndex = state.gate ? 1 : state.index
+      const shownTheme = slideTheme(shownIndex, state.first)
       const shown = state.gate ? state.slides[1] : state.playable[state.index]
+      const draw = (
+        slide: RecapSlide,
+        theme: RecapTheme,
+        t: number,
+        offset: number
+      ) => {
+        ctx.save()
+        ctx.translate(offset, 0)
+        drawRecapSlide(
+          ctx,
+          slide,
+          t,
+          { ...state.images!, map: state.maps[theme] ?? null },
+          RECAP_PALETTES[theme]
+        )
+        ctx.restore()
+      }
+
       if (state.images && shown) {
         const t =
           state.reducedMotion || state.gate ? SETTLED_SECONDS + 1 : elapsed
-        drawRecapSlide(
-          ctx,
-          shown,
-          t,
-          { ...state.images, map: state.map },
-          palette
-        )
+        const moving = transition.current
+        const p = moving ? (now - moving.start) / 1000 / TRANSITION_SECONDS : 1
+        if (moving && p < 1) {
+          const shift = easeInOut(Math.max(0, p)) * RECAP_WIDTH
+          draw(moving.slide, moving.theme, moving.t, -shift * moving.direction)
+          draw(shown, shownTheme, t, (RECAP_WIDTH - shift) * moving.direction)
+        } else {
+          transition.current = null
+          draw(shown, shownTheme, t, 0)
+        }
       } else {
-        ctx.fillStyle = palette.background
+        ctx.fillStyle = RECAP_PALETTES[shownTheme].background
         ctx.fillRect(0, 0, RECAP_WIDTH, RECAP_HEIGHT)
       }
 
@@ -316,16 +379,13 @@ function RecapStage({
 
       if (running && state.images && clock.current.elapsed >= SLIDE_SECONDS) {
         if (state.index < state.playable.length - 1) goTo(state.index + 1)
-        else if (!signedIn) {
-          state.gate = true
-          setGate(true)
-        }
+        else if (!signedIn) showGate()
       }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [goTo, signedIn])
+  }, [goTo, showGate, signedIn])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
@@ -372,11 +432,6 @@ function RecapStage({
         ? slides.map((slide, i) => ({ slide, i }))
         : [{ slide: slides[index], i: index }]
     const video = await canMakeVideos()
-    const palette = RECAP_PALETTES[theme]
-    const map = slides.some((slide) => slide.id === 'map')
-      ? await mapFor(theme)
-      : null
-    const assets: RecapAssets = { ...images, map }
     const controller = new AbortController()
     abort.current = controller
     const files: File[] = []
@@ -393,9 +448,13 @@ function RecapStage({
         setSave({ status: 'rendering', scope, progress: percent, label })
       }
       report(0)
+      const theme = slideTheme(i, first)
       const key = `${theme}:${video ? 'video' : 'image'}:${i}`
       let file = clips.current.get(key)
       if (!file) {
+        const palette = RECAP_PALETTES[theme]
+        const map = slide.id === 'map' ? await mapFor(theme) : null
+        const assets: RecapAssets = { ...images, map }
         const clip = video
           ? await renderRecapVideo(slide, assets, palette, {
               signal: controller.signal,
@@ -427,7 +486,7 @@ function RecapStage({
         scope,
         format: clipFormat,
         method,
-        theme,
+        firstTheme: first,
       })
     if (canShareFiles(files)) {
       const outcome = await shareFiles(files)
@@ -470,7 +529,7 @@ function RecapStage({
   }
 
   const current = gate ? null : playable[index]
-  const dark = theme === 'dark' || gate
+  const dark = gate || slideTheme(index, first) === 'dark'
   const ink = dark ? 'text-white' : 'text-black'
   const clipWord = format === 'image' ? 'image' : 'clip'
 
@@ -535,7 +594,7 @@ function RecapStage({
               <span
                 key={slide.id}
                 className={cn(
-                  'h-[3px] flex-1 overflow-hidden rounded-full',
+                  'h-[3px] flex-1 overflow-hidden rounded-full transition-colors duration-300',
                   dark ? 'bg-white/25' : 'bg-black/15'
                 )}
               >
@@ -544,7 +603,7 @@ function RecapStage({
                     barsRef.current[i] = element
                   }}
                   className={cn(
-                    'block h-full origin-left rounded-full',
+                    'block h-full origin-left rounded-full transition-colors duration-300',
                     dark ? 'bg-white' : 'bg-black'
                   )}
                   style={{ transform: 'scaleX(0)' }}
@@ -553,24 +612,25 @@ function RecapStage({
             ))}
           </div>
 
-          <div className={cn('absolute top-6 right-2 flex gap-0.5', ink)}>
+          <div
+            className={cn(
+              'absolute top-6 right-2 flex gap-0.5 transition-colors duration-300',
+              ink
+            )}
+          >
             {!gate && (
               <button
                 type="button"
-                onClick={() => setTheme(dark ? 'light' : 'dark')}
-                aria-label={
-                  dark ? 'Use a light background' : 'Use a dark background'
+                onClick={() =>
+                  setFirst((value) => (value === 'dark' ? 'light' : 'dark'))
                 }
+                aria-label="Swap light and dark slides"
                 className={cn(
                   'flex size-10 cursor-pointer items-center justify-center rounded-full',
                   dark ? 'hover:bg-white/10' : 'hover:bg-black/5'
                 )}
               >
-                {dark ? (
-                  <Sun className="size-5" />
-                ) : (
-                  <Moon className="size-5" />
-                )}
+                <SunMoon className="size-5" />
               </button>
             )}
             {!gate && (

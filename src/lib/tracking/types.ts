@@ -70,6 +70,10 @@ export const TRACKING_EVENT_TYPES = [
   'day_note_added',
   'day_note_removed',
   'day_note_teaser_click',
+  'recap_open',
+  'recap_complete',
+  'recap_save',
+  'recap_teaser_click',
 ] as const
 
 export type TrackingEventType = (typeof TRACKING_EVENT_TYPES)[number]

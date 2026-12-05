@@ -8,6 +8,7 @@ import {
   BarChart3,
   Loader2,
   MessageSquareText,
+  Play,
   Plus,
   X,
 } from 'lucide-react'
@@ -20,6 +21,7 @@ interface MobileFabProps {
   onExportClick: () => Promise<void>
   onExportStatsClick: () => Promise<void>
   onExportMonthClick: () => void
+  onRecapClick?: () => void
   onFeedbackClick: () => void
   hasVisits: boolean
 }
@@ -63,6 +65,7 @@ export default function MobileFab({
   onExportClick,
   onExportStatsClick,
   onExportMonthClick,
+  onRecapClick,
   onFeedbackClick,
   hasVisits,
 }: MobileFabProps) {
@@ -119,6 +122,11 @@ export default function MobileFab({
     onFeedbackClick()
   }
 
+  const handleRecapClick = () => {
+    setIsExpanded(false)
+    onRecapClick?.()
+  }
+
   return (
     <>
       {showExpanded && (
@@ -143,6 +151,15 @@ export default function MobileFab({
 
             {hasVisits && (
               <>
+                {onRecapClick && (
+                  <FabAction
+                    label="Play Your Recap"
+                    ariaLabel="Play your year recap"
+                    icon={<Play className="size-5" />}
+                    onClick={handleRecapClick}
+                    disabled={isExporting}
+                  />
+                )}
                 <FabAction
                   label="Download Month"
                   ariaLabel="Download month image"

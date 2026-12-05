@@ -32,6 +32,7 @@ This is a Next.js 16 application using the App Router architecture, React 19, Ty
 - **Animations**: Motion (Framer Motion)
 - **World map**: `d3-geo` (Equal Earth) and `topojson-client` project the `world-atlas` 50m country outlines in the browser. Both the outlines (~750 KB) and the projection code load only when a map card nears the screen or a map export starts
 - **Image export**: html-to-image (toSvg), drawn to a canvas
+- **Recap clips**: `mediabunny` encodes the year recap's slides to H.264 MP4 in the browser with WebCodecs (loaded only when someone saves); browsers without it save each slide as a JPEG instead
 - **Emoji**: every flag and emoji is an image from Google's Noto Emoji (waved flags), never an emoji font, so they look the same on every platform. Images live in `public/emoji/` with their LICENSE (Apache 2.0) and README; their names carry a content hash, so `next.config.ts` caches them for a year. The credit is at the bottom of `/privacy`; Apache 2.0 needs the licence copy and the note about changed colours, not a credit on every page
 - **Validation**: Zod
 - **Database**: Postgres on Neon through Drizzle for accounts and new data; MongoDB for tracking events, feedback, waitlist and reminders until they move (see `docs/04-database-and-accounts.md`)
@@ -65,6 +66,7 @@ src/
 │   ├── YearCompareDialog.tsx - "vs <last year>" button in the Statistics card and the year-on-year comparison dialog; shown only when both years have trips
 │   ├── YearPicker.tsx        - Year arrows and year grid in the /create header, from `FIRST_YEAR` (2000) to three years ahead, with a dot on years that have trips
 │   ├── map/                  - World map for signed-in people: `WorldMapPanel` (year or all time, flags or shaded by days, numbers, continent chips that zoom to a taller frame (a wider one for Antarctica's strip), fade visited countries on other continents, and switch the numbers and the exported flags to that continent: its countries out of how many it has, days and trips) in `WorldMapCard` under the calendar on /create and in `AccountMap` on /account (all time, no download); the map export layout and button; `MapTeaser` for signed-out visitors, which counts their countries and links to sign-in
+│   ├── recap/                - Year recap for signed-in people: "Play your <year> recap" in the Export card and the mobile menu opens `RecapPlayer`, full-screen slides drawn on a canvas (slides alternate dark and light and push in from the side; tap right or left, hold to pause, arrow keys; a button swaps which slides are dark) with "Save all N clips" and "This clip" (share sheet on phones, downloads elsewhere). Signed-out visitors see the intro slide, then a gate that signs them in with `?next=/create?recap=<year>`, which reopens the recap once the calendar has synced
 │   ├── badges/               - Badges card, badge medal, the shared grid and details (`BadgeCollection`, also on `/account`) and the unlock pop-up shown when an edit earns a badge, all for signed-in people; signed-out visitors get `BadgesTeaser`, which counts their badges and links to sign-in. Badges are never stored: they're worked out in the browser from the calendar each time
 │   ├── YearExportLayout.tsx  - Full-year export layout (Story 1080×1920 or Feed 1080×1440)
 │   ├── MonthlyExportLayout.tsx - Monthly export layout (Story 1080×1920 or Feed 1080×1440)
@@ -94,6 +96,7 @@ src/
 │   ├── nudges.ts             - Month-on-month comparison behind the travel nudge
 │   ├── badges.ts             - Badge definitions and when each was earned, worked out from the calendar in one pass (planned trips count once their day comes)
 │   ├── continents.ts         - Continent of each country
+│   ├── recap/                - Year recap: the slides from the calendar (`slides.ts`, skips slides with nothing to say), canvas drawing at 1080×1920 shared by the player and the clips (`scenes.ts`, `canvas.ts`), fonts, flags and the map image (`assets.ts`), MP4 or JPEG encoding (`encode.ts`) and the sign-in return link (`link.ts`). The player and the saved clip run the same drawing code, so the clip is exactly what was on screen; each clip keeps its slide's colours (`slideTheme`)
 │   ├── year-summary.ts       - One year's days, countries, trips, months, first-time countries and the comparison headline ("is already" while the year isn't over)
 │   ├── export-canvas.ts      - Export formats, canvas sizes, shared frame and layout maths
 │   ├── export-render.tsx     - Mounts an export layout off-screen and renders it to JPEG

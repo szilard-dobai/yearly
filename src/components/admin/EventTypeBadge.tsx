@@ -22,6 +22,8 @@ const GROUP_BADGE_CLASSES: Record<EventGroup, string> = {
   badges:
     'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
   map: 'bg-teal-100 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300',
+  recap:
+    'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/15 dark:text-yellow-300',
   other: 'bg-gray-100 text-gray-700 dark:bg-white/8 dark:text-zinc-300',
 }
 
@@ -36,6 +38,7 @@ const GROUP_DOT_CLASSES: Record<EventGroup, string> = {
   trips: 'bg-lime-500',
   badges: 'bg-orange-500',
   map: 'bg-teal-500',
+  recap: 'bg-yellow-500',
   other: 'bg-gray-400 dark:bg-zinc-500',
 }
 

@@ -26,6 +26,8 @@ import Statistics from '@/components/Statistics'
 import TravelNudgeCard from '@/components/TravelNudgeCard'
 import TripCountdown from '@/components/TripCountdown'
 import MapExportButton from '@/components/map/MapExportButton'
+import RecapButton from '@/components/recap/RecapButton'
+import type { RecapSource } from '@/components/recap/RecapPlayer'
 import MapTeaser from '@/components/map/MapTeaser'
 import WorldMapCard from '@/components/map/WorldMapCard'
 import StatisticsExportButton from '@/components/StatisticsExportButton'
@@ -81,6 +83,8 @@ import { useStatisticsExport } from '@/lib/hooks/useStatisticsExport'
 import { useTodayKey } from '@/lib/hooks/useTodayKey'
 import { type DaySelection, isSingleDay, toDayKey } from '@/lib/selection'
 import { loadCalendarData, saveCalendarData } from '@/lib/storage'
+import { readRecapParam, removeRecapParam } from '@/lib/recap/link'
+import { buildRecapSlides } from '@/lib/recap/slides'
 import { trackEvent } from '@/lib/tracking'
 import type { YearChangeSource } from '@/lib/tracking/types'
 import { buildDayMap } from '@/lib/trips'
@@ -101,12 +105,23 @@ import {
 import { CalendarDays, Loader2, Undo2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 const AnimatedVideoDialog = dynamic(
   () => import('@/components/AnimatedVideoDialog'),
   { ssr: false }
 )
+
+const RecapPlayer = dynamic(() => import('@/components/recap/RecapPlayer'), {
+  ssr: false,
+})
 
 interface VideoReturnDialog {
   year: number
@@ -132,6 +147,12 @@ function getInitialData(): CalendarData {
 
 function getInitialNotes(): DayNotes {
   return typeof window === 'undefined' ? {} : loadDayNotes()
+}
+
+const subscribeToNothing = () => () => {}
+
+function getRecapParam(): number | null {
+  return readRecapParam(window.location.search)
 }
 
 function pluralDays(count: number) {
@@ -327,6 +348,48 @@ function Create() {
     [calendarData.visits]
   )
   const [unlockedOpen, setUnlockedOpen] = useState(false)
+
+  const [recapOpen, setRecapOpen] = useState(false)
+  const [recapSource, setRecapSource] = useState<RecapSource>('export_card')
+  const recapParam = useSyncExternalStore(
+    subscribeToNothing,
+    getRecapParam,
+    () => null
+  )
+  const [recapParamHandled, setRecapParamHandled] = useState(false)
+  const pendingRecapYear = recapParamHandled ? null : recapParam
+  const recapSlides = useMemo(
+    () =>
+      recapOpen
+        ? buildRecapSlides(
+            buildDayMap(calendarData.visits),
+            selectedYear,
+            signedIn ? badges : null
+          )
+        : [],
+    [recapOpen, calendarData.visits, selectedYear, signedIn, badges]
+  )
+
+  const openRecap = (source: RecapSource) => {
+    setRecapSource(source)
+    setRecapOpen(true)
+  }
+
+  useEffect(() => {
+    if (recapParamHandled) removeRecapParam()
+  }, [recapParamHandled])
+
+  if (
+    pendingRecapYear !== null &&
+    calendarSync.sessionChecked &&
+    (!calendarSync.account || calendarSync.ready)
+  ) {
+    setRecapParamHandled(true)
+    if (calendarSync.account && yearsWithTrips.has(pendingRecapYear)) {
+      setSelectedYear(pendingRecapYear)
+      openRecap('sign_in')
+    }
+  }
 
   const handleDataChange = useCallback(
     (newData: CalendarData) => {
@@ -609,6 +672,10 @@ function Create() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
+                      <RecapButton
+                        year={selectedYear}
+                        onPlay={() => openRecap('export_card')}
+                      />
                       <p className="text-gray-300 dark:text-zinc-400 leading-relaxed">
                         Download high-quality images to share
                       </p>
@@ -753,6 +820,7 @@ function Create() {
               onExportClick={exportImage}
               onExportStatsClick={exportStatistics}
               onExportMonthClick={() => setIsMobileMonthDialogOpen(true)}
+              onRecapClick={() => openRecap('mobile_fab')}
               onFeedbackClick={() => openFeedbackDialog('mobile_fab')}
               hasVisits={visitsForSelectedYear > 0}
             />
@@ -971,6 +1039,15 @@ function Create() {
         format={monthlyFormat}
         onFormatChange={changeMonthlyFormat}
         isRendering={monthlyExportStatus === 'loading'}
+      />
+
+      <RecapPlayer
+        open={recapOpen}
+        onOpenChange={setRecapOpen}
+        year={selectedYear}
+        slides={recapSlides}
+        signedIn={signedIn}
+        source={recapSource}
       />
 
       {videoReturn && (

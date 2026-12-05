@@ -109,6 +109,7 @@ export const EVENT_GROUPS = [
   'trips',
   'badges',
   'map',
+  'recap',
 ] as const
 
 export type EventGroup = (typeof EVENT_GROUPS)[number] | 'other'
@@ -124,6 +125,7 @@ export const EVENT_GROUP_LABELS: Record<EventGroup, string> = {
   trips: 'Trips',
   badges: 'Badges',
   map: 'World map',
+  recap: 'Year recap',
   other: 'Other',
 }
 
@@ -193,6 +195,10 @@ const EVENT_GROUP_BY_TYPE: Record<
   day_note_added: 'trips',
   day_note_removed: 'trips',
   day_note_teaser_click: 'trips',
+  recap_open: 'recap',
+  recap_complete: 'recap',
+  recap_save: 'recap',
+  recap_teaser_click: 'recap',
 }
 
 export function getEventGroup(type: string): EventGroup {
@@ -271,6 +277,10 @@ export const EVENT_LABELS: Record<TrackingEventType, string> = {
   day_note_added: 'Day note added',
   day_note_removed: 'Day note removed',
   day_note_teaser_click: 'Day note teaser: sign in',
+  recap_open: 'Recap opened',
+  recap_complete: 'Recap watched to the end',
+  recap_save: 'Recap clips saved',
+  recap_teaser_click: 'Recap teaser: sign in',
 }
 
 export function getEventLabel(type: string): string {

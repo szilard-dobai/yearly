@@ -50,6 +50,8 @@ function rows(name: string) {
     )
 }
 
+const OPEN_KEY = 'yearly_admin_panel_open:traffic-sources'
+
 function lastUrl() {
   return new URL(fetchMock.mock.lastCall?.[0], 'http://localhost')
 }
@@ -57,6 +59,7 @@ function lastUrl() {
 describe('TrafficSourcesPanel', () => {
   beforeEach(() => {
     localStorage.clear()
+    localStorage.setItem(OPEN_KEY, '1')
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -163,7 +166,28 @@ describe('TrafficSourcesPanel', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('closes to its title, stops loading and stays closed next time', async () => {
+  it('starts closed without loading, and remembers being opened', async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    const { unmount } = render(<TrafficSourcesPanel refreshKey={0} />)
+
+    const toggle = screen.getByRole('button', { name: 'Traffic sources' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    respond(stats)
+    await user.click(toggle)
+
+    expect(await screen.findByText('40')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    unmount()
+    respond(stats)
+    render(<TrafficSourcesPanel refreshKey={1} />)
+    expect(await screen.findByText('40')).toBeInTheDocument()
+  })
+
+  it('closes to its title and stays closed next time', async () => {
     const user = userEvent.setup()
     respond(stats)
     const { unmount } = render(<TrafficSourcesPanel refreshKey={0} />)
@@ -181,14 +205,9 @@ describe('TrafficSourcesPanel', () => {
     unmount()
     fetchMock.mockClear()
     render(<TrafficSourcesPanel refreshKey={1} />)
-    const reopened = screen.getByRole('button', { name: 'Traffic sources' })
-    expect(reopened).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.getByRole('button', { name: 'Traffic sources' })
+    ).toHaveAttribute('aria-expanded', 'false')
     expect(fetchMock).not.toHaveBeenCalled()
-
-    respond(stats)
-    await user.click(reopened)
-
-    expect(await screen.findByText('40')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

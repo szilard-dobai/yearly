@@ -3,6 +3,7 @@
 import CollapsiblePanel from '@/components/admin/CollapsiblePanel'
 import DateRangePicker from '@/components/admin/DateRangePicker'
 import DeviceTypeIcon from '@/components/admin/DeviceTypeIcon'
+import { formatRate } from '@/lib/admin/format'
 import { buildDateRangeParams } from '@/lib/attribution/stats'
 import { usePanelOpen } from '@/lib/hooks/usePanelOpen'
 import {
@@ -14,7 +15,6 @@ import {
   type FunnelStepKey,
 } from '@/lib/tracking/funnel'
 import { cn } from '@/lib/utils'
-import { formatRate } from '@/lib/waitlist/stats'
 import { ArrowDown, Loader2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { DateRange } from 'react-day-picker'

@@ -2,7 +2,7 @@
 
 import CollapsiblePanel from '@/components/admin/CollapsiblePanel'
 import DateRangePicker from '@/components/admin/DateRangePicker'
-import { formatDateTime } from '@/lib/admin/format'
+import { formatDateTime, formatRate } from '@/lib/admin/format'
 import {
   buildDateRangeParams,
   type SourceCount,
@@ -11,7 +11,6 @@ import {
 import { getSurveyAnswerLabel } from '@/lib/attribution/survey'
 import { usePanelOpen } from '@/lib/hooks/usePanelOpen'
 import { cn } from '@/lib/utils'
-import { formatRate } from '@/lib/waitlist/stats'
 import { Loader2 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import type { DateRange } from 'react-day-picker'

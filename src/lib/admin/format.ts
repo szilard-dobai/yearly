@@ -45,6 +45,10 @@ export function formatMoney(cents: number, currency: string): string {
   }).format(cents / 100)
 }
 
+export function formatRate(part: number, whole: number): string {
+  return whole > 0 ? `${Math.round((part / whole) * 100)}%` : '–'
+}
+
 export function formatVideoPack(order: {
   pack: 'year' | 'month'
   year: number

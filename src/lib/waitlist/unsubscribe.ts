@@ -1,7 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export const UNSUBSCRIBE_SITE_URL = 'https://www.yearly.world'
-
 const TOKEN_PATTERN = /^([0-9a-f]{24})\.([A-Za-z0-9_-]{43})$/
 
 function getSigningKey(): Buffer | null {
@@ -14,10 +12,6 @@ function getSigningKey(): Buffer | null {
 
 function sign(id: string, key: Buffer): string {
   return createHmac('sha256', key).update(id).digest('base64url')
-}
-
-export function isUnsubscribeConfigured(): boolean {
-  return getSigningKey() !== null
 }
 
 export function createUnsubscribeToken(waitlistId: string): string {
@@ -36,16 +30,4 @@ export function readUnsubscribeToken(token: unknown): string | null {
   return expected.length === actual.length && timingSafeEqual(expected, actual)
     ? match[1]
     : null
-}
-
-export function getUnsubscribeUrls(
-  token: string,
-  siteUrl = UNSUBSCRIBE_SITE_URL
-) {
-  const query = new URLSearchParams({ token })
-  const site = siteUrl.replace(/\/+$/, '')
-  return {
-    page: `${site}/unsubscribe?${query}`,
-    oneClick: `${site}/api/waitlist/unsubscribe?${query}`,
-  }
 }

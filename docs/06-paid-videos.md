@@ -111,10 +111,12 @@ Everything under `/api/videos` and the webhook returns 404 unless `VIDEO_SALES_E
 | `POLAR_ENVIRONMENT`    | `production`                | `sandbox`                |
 | `POLAR_WEBHOOK_SECRET` | from the production webhook | from the sandbox webhook |
 
-Webhook endpoints, subscribed to `order.paid` and `order.refunded`:
+Webhook endpoints, subscribed to `order.paid` and `order.refunded`, with the API version set to `2026-10`:
 
 - Production: `https://www.yearly.world/api/webhooks/polar`.
 - Sandbox: a preview URL. Previews are behind Vercel Authentication, which Polar can't pass, so add `?x-vercel-protection-bypass=<secret>` from Vercel's Protection Bypass for Automation.
+
+**API version.** We use Polar API `2026-10`. Importing the SDK from `@polar-sh/sdk/2026-10` sends `Polar-Version: 2026-10` with every request (the SDK has no unversioned client). Each webhook endpoint has its own API version in Polar's webhook settings, separate from the SDK, so a new endpoint must be set to `2026-10` too. On 11 January 2027, `2027-01` becomes Polar's default and `2026-04` retires; `2026-10` keeps working through that release. To move to a newer version, change the import and both endpoints together, after testing in the sandbox. The webhook handler reads `id`, `metadata`, `total_amount`, `currency` and `status` from the order, which are the same in `2026-04`, `2026-10` and `2027-01`.
 
 Neon is touched when the order is created, when it's paid, when the render is ready, and while the buyer's dialog checks the status. There is no per-minute cron and no job queue checking Postgres: each check keeps Neon awake for 5 minutes, so a per-minute cron would use all ~730 hours of a month, against 100 on the free plan.
 
@@ -133,7 +135,7 @@ The daily `/api/cron/retention` job also deletes unpaid draft orders older than 
 
 In order:
 
-1. **Owner checks** (see Before the first sale): Polar approved for payouts, Vercel Pro, the production webhook at `https://www.yearly.world/api/webhooks/polar` (`order.paid`, `order.refunded`) with its secret in `POLAR_WEBHOOK_SECRET` (Production).
+1. **Owner checks** (see Before the first sale): Polar approved for payouts, Vercel Pro, the production webhook at `https://www.yearly.world/api/webhooks/polar` (`order.paid`, `order.refunded`, API version `2026-10`) with its secret in `POLAR_WEBHOOK_SECRET` (Production).
 2. **Turn sales on:** set `VIDEO_SALES_ENABLED=true` for Production in Vercel, then merge the launch PR or redeploy production. An env change only takes effect on a new deployment.
 3. **Test on production:** a real purchase, a free claim with a waitlist email, an update, then a refund in Polar (the webhook removes the videos).
 4. **Credits import**, below.

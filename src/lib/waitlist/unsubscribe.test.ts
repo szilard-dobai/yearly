@@ -1,11 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  createUnsubscribeToken,
-  getUnsubscribeUrls,
-  isUnsubscribeConfigured,
-  readUnsubscribeToken,
-} from './unsubscribe'
+import { createUnsubscribeToken, readUnsubscribeToken } from './unsubscribe'
 
 const ID = '6560f1a2b3c4d5e6f7a8b9c0'
 
@@ -53,18 +48,7 @@ describe('waitlist unsubscribe tokens', () => {
     const token = createUnsubscribeToken(ID)
     vi.stubEnv('BETTER_AUTH_SECRET', '')
 
-    expect(isUnsubscribeConfigured()).toBe(false)
     expect(readUnsubscribeToken(token)).toBeNull()
     expect(() => createUnsubscribeToken(ID)).toThrow()
-  })
-
-  it('builds the page and one-click links without the email address', () => {
-    const urls = getUnsubscribeUrls('abc.def', 'https://www.yearly.world/')
-
-    expect(urls).toEqual({
-      page: 'https://www.yearly.world/unsubscribe?token=abc.def',
-      oneClick:
-        'https://www.yearly.world/api/waitlist/unsubscribe?token=abc.def',
-    })
   })
 })

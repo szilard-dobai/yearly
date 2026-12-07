@@ -36,6 +36,7 @@ function steps() {
 }
 
 const SUMMARY = /devices that arrived downloaded an image/
+const OPEN_KEY = 'yearly_admin_panel_open:journey-funnel'
 
 function lastUrl() {
   return new URL(fetchMock.mock.lastCall?.[0], 'http://localhost')
@@ -43,6 +44,8 @@ function lastUrl() {
 
 describe('JourneyFunnelPanel', () => {
   beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem(OPEN_KEY, '1')
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -217,5 +220,51 @@ describe('JourneyFunnelPanel', () => {
     ).toBeInTheDocument()
     expect(panel).toHaveAttribute('aria-busy', 'false')
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('starts closed without loading, and remembers being opened', async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    const { unmount } = render(<JourneyFunnelPanel refreshKey={0} />)
+
+    const toggle = screen.getByRole('button', { name: 'Journey funnel' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('group', { name: 'Device type' })
+    ).not.toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    respond(stats)
+    await user.click(toggle)
+
+    expect(await screen.findByText(SUMMARY)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    unmount()
+    respond(stats)
+    render(<JourneyFunnelPanel refreshKey={1} />)
+    expect(await screen.findByText(SUMMARY)).toBeInTheDocument()
+  })
+
+  it('closes to its title and stays closed next time', async () => {
+    const user = userEvent.setup()
+    respond(stats)
+    const { unmount } = render(<JourneyFunnelPanel refreshKey={0} />)
+    await screen.findByText(SUMMARY)
+
+    const toggle = screen.getByRole('button', { name: 'Journey funnel' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText(SUMMARY)).not.toBeInTheDocument()
+
+    unmount()
+    fetchMock.mockClear()
+    render(<JourneyFunnelPanel refreshKey={1} />)
+    expect(
+      screen.getByRole('button', { name: 'Journey funnel' })
+    ).toHaveAttribute('aria-expanded', 'false')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

@@ -5,6 +5,7 @@ import {
   EVENT_TYPES_BY_GROUP,
   formatLocation,
   formatMoney,
+  formatRate,
   formatRelativeTime,
   formatVideoPack,
   getCountryName,
@@ -112,6 +113,13 @@ describe('getCountryName', () => {
   it('returns the country name, or the code when it is not listed', () => {
     expect(getCountryName('DE')).toBe('Germany')
     expect(getCountryName('XX')).toBe('XX')
+  })
+})
+
+describe('formatRate', () => {
+  it('rounds to a whole percentage', () => {
+    expect(formatRate(7, 38)).toBe('18%')
+    expect(formatRate(0, 0)).toBe('–')
   })
 })
 

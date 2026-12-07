@@ -21,8 +21,6 @@ export const createReminderSchema = z.object({
   email: reminderEmail,
 })
 
-export const testReminderEmailSchema = z.object({ email: reminderEmail })
-
 export type CreateReminderInput = z.infer<typeof createReminderSchema>
 
 export const addCalendarReminderSchema = z.object({

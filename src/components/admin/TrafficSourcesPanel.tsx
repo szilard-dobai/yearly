@@ -1,5 +1,6 @@
 'use client'
 
+import CollapsiblePanel from '@/components/admin/CollapsiblePanel'
 import DateRangePicker from '@/components/admin/DateRangePicker'
 import { formatDateTime } from '@/lib/admin/format'
 import {
@@ -8,6 +9,7 @@ import {
   type TrafficSourceStats,
 } from '@/lib/attribution/stats'
 import { getSurveyAnswerLabel } from '@/lib/attribution/survey'
+import { usePanelOpen } from '@/lib/hooks/usePanelOpen'
 import { cn } from '@/lib/utils'
 import { formatRate } from '@/lib/waitlist/stats'
 import { Loader2 } from 'lucide-react'
@@ -110,6 +112,7 @@ export default function TrafficSourcesPanel({
   country?: string
   region?: string
 }) {
+  const [open, setOpen] = usePanelOpen('traffic-sources')
   const [range, setRange] = useState<DateRange | undefined>()
   const [result, setResult] = useState<Result | null>(null)
 
@@ -120,6 +123,7 @@ export default function TrafficSourcesPanel({
   const requestKey = `${refreshKey}|${query}`
 
   useEffect(() => {
+    if (!open) return
     let cancelled = false
     fetch(`/api/tracking/stats/traffic-sources?${query}`)
       .then((response) => {
@@ -136,37 +140,27 @@ export default function TrafficSourcesPanel({
     return () => {
       cancelled = true
     }
-  }, [query, requestKey])
+  }, [open, query, requestKey])
 
   const stats = result?.stats
   const isRefreshing = !!result && result.key !== requestKey
 
   return (
-    <section
-      aria-labelledby="traffic-sources-heading"
-      aria-busy={!result || isRefreshing}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-[#141414]"
-    >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2
-            id="traffic-sources-heading"
-            className="text-sm font-medium text-gray-900 dark:text-zinc-100"
-          >
-            Traffic sources
-          </h2>
-          <p className="text-xs text-gray-500 dark:text-zinc-400">
-            Unique devices from page views and the post-download question.
-            Follows the country and region filters.
-          </p>
-        </div>
+    <CollapsiblePanel
+      id="traffic-sources"
+      title="Traffic sources"
+      description="Unique devices from page views and the post-download question. Follows the country and region filters."
+      open={open}
+      onOpenChange={setOpen}
+      busy={!result || isRefreshing}
+      controls={
         <DateRangePicker
           value={range}
           onChange={setRange}
           className="w-full sm:w-auto sm:min-w-56"
         />
-      </div>
-
+      }
+    >
       {!result || (result.failed && isRefreshing) ? (
         <Loader2 className="size-5 animate-spin text-gray-400" />
       ) : !stats ? (
@@ -246,6 +240,6 @@ export default function TrafficSourcesPanel({
           )}
         </div>
       )}
-    </section>
+    </CollapsiblePanel>
   )
 }

@@ -1,8 +1,10 @@
 'use client'
 
+import CollapsiblePanel from '@/components/admin/CollapsiblePanel'
 import DateRangePicker from '@/components/admin/DateRangePicker'
 import DeviceTypeIcon from '@/components/admin/DeviceTypeIcon'
 import { buildDateRangeParams } from '@/lib/attribution/stats'
+import { usePanelOpen } from '@/lib/hooks/usePanelOpen'
 import {
   FUNNEL_STEPS,
   findBiggestDrop,
@@ -210,6 +212,7 @@ export default function JourneyFunnelPanel({
   country?: string
   region?: string
 }) {
+  const [open, setOpen] = usePanelOpen('journey-funnel')
   const [range, setRange] = useState<DateRange | undefined>()
   const [segment, setSegment] = useState<FunnelSegment>('all')
   const [result, setResult] = useState<Result | null>(null)
@@ -221,6 +224,7 @@ export default function JourneyFunnelPanel({
   const requestKey = `${refreshKey}|${query}`
 
   useEffect(() => {
+    if (!open) return
     let cancelled = false
     fetch(`/api/tracking/stats/funnel?${query}`)
       .then((response) => {
@@ -237,7 +241,7 @@ export default function JourneyFunnelPanel({
     return () => {
       cancelled = true
     }
-  }, [query, requestKey])
+  }, [open, query, requestKey])
 
   const isRefreshing = !!result && result.key !== requestKey
   const devicesByStep = new Map(
@@ -249,24 +253,14 @@ export default function JourneyFunnelPanel({
   }))
 
   return (
-    <section
-      aria-labelledby="journey-funnel-heading"
-      aria-busy={!result || isRefreshing}
-      className="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/8 dark:bg-[#141414]"
-    >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2
-            id="journey-funnel-heading"
-            className="text-sm font-medium text-gray-900 dark:text-zinc-100"
-          >
-            Journey funnel
-          </h2>
-          <p className="text-xs text-gray-500 dark:text-zinc-400">
-            Unique devices that reached each step and every step before it.
-            Follows the country and region filters.
-          </p>
-        </div>
+    <CollapsiblePanel
+      id="journey-funnel"
+      title="Journey funnel"
+      description="Unique devices that reached each step and every step before it. Follows the country and region filters."
+      open={open}
+      onOpenChange={setOpen}
+      busy={!result || isRefreshing}
+      controls={
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <SegmentPicker value={segment} onChange={setSegment} />
           <DateRangePicker
@@ -275,8 +269,8 @@ export default function JourneyFunnelPanel({
             className="w-full sm:w-auto sm:min-w-56"
           />
         </div>
-      </div>
-
+      }
+    >
       {!result || (result.failed && isRefreshing) ? (
         <Loader2 className="size-5 animate-spin text-gray-400" />
       ) : !result.stats ? (
@@ -301,6 +295,6 @@ export default function JourneyFunnelPanel({
           isRefreshing={isRefreshing}
         />
       )}
-    </section>
+    </CollapsiblePanel>
   )
 }

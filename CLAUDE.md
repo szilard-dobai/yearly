@@ -86,7 +86,7 @@ src/
 │   ├── FeedbackPrompt.tsx    - Inline post-download rating prompt
 │   ├── FeedbackCard.tsx      - Rating card on the create page, hidden once the user rates or dismisses
 │   ├── account/              - Sign-in form (email, then code; or Google), header avatar (`AccountMenu`), `/create` prompt, account page cards (your videos with updates, calendar, world map, badges, sign out, delete), first-sync dialog
-│   ├── admin/                - Admin-only components (login, nav, dialogs, delete confirmation, shared event badges and tiles, video orders and render again; the year-end reminder panel with "Send a test" and "Run now"; the nav shows Videos when `useVideoSales()` says sales are on)
+│   ├── admin/                - Admin-only components (login, nav, dialogs, delete confirmation, shared event badges and tiles, video orders and render again, collapsible panels (`CollapsiblePanel`, open or closed remembered per browser); the nav shows Videos when `useVideoSales()` says sales are on)
 │   └── ui/                   - Reusable UI primitives (shadcn/ui)
 ├── lib/
 │   ├── types.ts              - Core types (Country, CountryVisit, CalendarData)
@@ -185,13 +185,13 @@ People can ask on the export modal for one email on `REMINDER_DATE` (1 Dec). `/p
 - **Pacing**: at most 4 sends a second (Resend allows 10 per team, shared with sign-in codes), and each run stops at its time budget (240 s of the cron's 300 s; 40 s from admin) and leaves the rest for the next run
 - **Schedule** (`vercel.json`): 08:00 and 14:00 UTC on 1 Dec, 08:00 on 2 Dec, 05:00 on 3 Dec. Hobby starts crons up to 59 minutes late; `date.test.ts` checks the entries against `REMINDER_DATE` and Resend's idempotency window, so move them together. Keep a run on the reminder date after sign-ups close
 - **Signed in**: the card has no email field and uses the account's, because the API takes the session's email over the one sent. `/account` shows the reminder with Remind me or Turn off until sign-ups close. `GET` and `DELETE /api/reminders?year=` read and remove the signed-in email's reminder. The video waitlist works the same way (`/api/waitlist?feature=`, "Remove me from the list")
-- **Admin** (Year-end reminders panel): sent, failed and left; "Send a test" emails the template to a typed address without saving it or marking anything; "Run now" calls the same send as the cron (same production and date checks)
+- **Admin** (routes only, no panel): `GET /api/reminders/stats` counts sent, failed and left; `POST /api/reminders/test-email` with `{ email }` emails the template without saving it or marking anything; `POST /api/reminders/send` runs the same send as the cron (same production and date checks)
 - **Slack**: after a run that sent or failed something, counts only go to `SLACK_FEEDBACK_WEBHOOK_URL`. Addresses never go to logs, Sentry, Slack or URLs
 - **Retention**: `applyMongoRetention` deletes past years' reminders, send status included, every day
 
 ### Video launch email
 
-One email to the video waitlist when videos launch, sent from the admin's Video launch email panel ("Send a test", "Run now"); details in `docs/06-paid-videos.md`.
+One email to the video waitlist when videos launch, sent through admin-only routes (`POST /api/waitlist/launch-email/test`, then `POST /api/waitlist/launch-email`; no panel); details in `docs/06-paid-videos.md`.
 
 - It only delivers the free video the waitlist form promised ("We'll email you once, when videos are ready"), which makes it a transactional email under CAN-SPAM, so it needs no postal address. Keep prices, other packs and anything else to buy out of its subject and body (`video-launch.test.ts` checks), or it turns into a marketing email that must show one. It still has an unsubscribe link
 - `lib/waitlist/launch-send.ts` refuses to send outside production, with video sales off, without `BETTER_AUTH_SECRET` or after `FREE_VIDEO_LAST_DAY`

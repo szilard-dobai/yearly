@@ -56,6 +56,7 @@ function lastUrl() {
 
 describe('TrafficSourcesPanel', () => {
   beforeEach(() => {
+    localStorage.clear()
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
   })
@@ -160,5 +161,34 @@ describe('TrafficSourcesPanel', () => {
     expect(await screen.findByText('41')).toBeInTheDocument()
     expect(panel).toHaveAttribute('aria-busy', 'false')
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('closes to its title, stops loading and stays closed next time', async () => {
+    const user = userEvent.setup()
+    respond(stats)
+    const { unmount } = render(<TrafficSourcesPanel refreshKey={0} />)
+    await screen.findByText('40')
+
+    const toggle = screen.getByRole('button', { name: 'Traffic sources' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('table', { name: 'Referrers' })
+    ).not.toBeInTheDocument()
+
+    unmount()
+    fetchMock.mockClear()
+    render(<TrafficSourcesPanel refreshKey={1} />)
+    const reopened = screen.getByRole('button', { name: 'Traffic sources' })
+    expect(reopened).toHaveAttribute('aria-expanded', 'false')
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    respond(stats)
+    await user.click(reopened)
+
+    expect(await screen.findByText('40')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

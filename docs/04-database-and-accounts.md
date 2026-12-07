@@ -31,6 +31,8 @@ Sign-in methods: a 6-digit code sent by email, and Google. No passwords.
 
 We chose codes over emailed links. Trips live only in the browser that made them, and on phones a link from the mail app often opens in a different browser. The person would land signed in next to an empty calendar. A code is typed in the same tab. Google blocks its sign-in inside in-app browsers such as Instagram's and TikTok's, so the Google button is hidden there.
 
+A failed Google sign-in returns to `/sign-in?error=…`, which says it didn't work and offers the email code. Most failures go back to the `next` page the person started from. If Better Auth can't find the sign-in it started, it sends them to plain `/sign-in` (`onAPIError.errorURL`). This happens when Google's answer arrives more than 10 minutes later or the callback URL loads twice. Without that setting they'd land on Better Auth's error page, which in production redirects to the homepage with no message.
+
 ### Product rules
 
 1. **Making and exporting never needs an account**, so "free, no sign-up" stays true. Anyone can create an account, not only buyers.

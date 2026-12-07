@@ -62,6 +62,7 @@ export function createAuth({
     appName: 'Yearly',
     secret,
     baseURL: { allowedHosts: getAllowedHosts() },
+    onAPIError: { errorURL: '/sign-in' },
     database: drizzleAdapter(db, { provider: 'pg', schema }),
     socialProviders: google
       ? {

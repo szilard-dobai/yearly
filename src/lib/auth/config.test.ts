@@ -296,6 +296,44 @@ describe('createAuth', () => {
     expect(signUps).toEqual([{ method: 'google', country: 'RO' }])
   })
 
+  it('sends a Google answer it can no longer match back to sign-in', async () => {
+    vi.stubEnv('GOOGLE_CLIENT_ID', 'google-client-id')
+    vi.stubEnv('GOOGLE_CLIENT_SECRET', 'google-client-secret')
+    auth = createAuth({ db, secret: SECRET, sendSignInCode: async () => {} })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const start = await post('/sign-in/social', {
+      provider: 'google',
+      callbackURL: '/create',
+      errorCallbackURL: '/sign-in?next=%2Fcreate',
+    })
+    const { url } = (await start.json()) as { url: string }
+    const state = new URL(url).searchParams.get('state')
+    await db.delete(verification)
+
+    const callback = await auth.handler(
+      new Request(
+        `http://localhost:3000/api/auth/callback/google?code=google-code&state=${state}`,
+        { headers: { ...HEADERS, cookie: sessionCookie(start) } }
+      )
+    )
+
+    expect(callback.headers.get('location')).toBe(
+      '/sign-in?error=state_mismatch'
+    )
+  })
+
+  it('sends visitors of the built-in error page to sign-in', async () => {
+    const response = await auth.handler(
+      new Request('http://localhost:3000/api/auth/error?error=state_mismatch', {
+        headers: HEADERS,
+      })
+    )
+
+    expect(response.headers.get('location')).toBe(
+      '/sign-in?error=state_mismatch'
+    )
+  })
+
   it('does not report a sign-up when the code is wrong', async () => {
     await requestCode('ana@example.com')
     await signIn('ana@example.com', '000000')

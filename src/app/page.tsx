@@ -6,7 +6,12 @@ import { FeatureIcon } from '@/components/FeatureIcon'
 import Header from '@/components/Header'
 import { HomepageTracker, TrackingLink } from '@/components/HomepageClient'
 import { HomepageExamples } from '@/components/HomepageExamples'
+import {
+  HomepageFeedback,
+  HomepageProofLine,
+} from '@/components/HomepageFeedback'
 import { HomepageVideoTeaser } from '@/components/HomepageVideoTeaser'
+import { getSocialProof } from '@/lib/social-proof'
 import { ArrowRight, Calendar, Share2, Sparkles } from 'lucide-react'
 
 export const revalidate = 86400
@@ -53,7 +58,9 @@ const steps = [
   },
 ]
 
-export default function Home() {
+export default async function Home() {
+  const proof = await getSocialProof()
+
   return (
     <>
       <HomepageTracker />
@@ -97,6 +104,8 @@ export default function Home() {
                 <ArrowRight className="w-5 h-5" />
               </TrackingLink>
             </div>
+
+            <HomepageProofLine proof={proof} />
           </AnimatedSection>
 
           <div className="mt-20">
@@ -175,6 +184,8 @@ export default function Home() {
             </ol>
           </div>
         </section>
+
+        <HomepageFeedback proof={proof} />
 
         <section className="py-24" aria-labelledby="cta-heading">
           <AnimatedSection

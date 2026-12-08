@@ -77,6 +77,7 @@ src/
 │   ├── video/                - Remotion compositions for the animated video preview (year, month, stats); the paid video flow in the export dialog (`useVideoPurchase`, `SaveVideoButton`, `PackVideoPlayer`, `PackUpdate`, shared with `/account`) and `VideoSalesProvider` (root layout)
 │   ├── HomepageExamples.tsx  - Homepage section with real example exports
 │   ├── HomepageExampleImage.tsx - Shows the light or dark example once the colour scheme is known, so only one image loads; tapping it opens the original full size
+│   ├── HomepageFeedback.tsx  - Homepage social proof: the rating and downloads line under the hero button, and "What people tell us" (totals plus quotes from `lib/testimonials.ts`, each with what we changed)
 │   ├── Emoji.tsx             - The one image component for flags (`Flag`, `DayFlags` for one or two countries) and named emoji (`Emoji`); `size` works like a font size, or leave it out to follow the text; `resolution="large"` in exports and video, Remotion's `Img` via `as` in compositions
 │   ├── CountryInput.tsx      - Country and date picker
 │   ├── DayNote.tsx           - Day note field in the day panel for signed-in people, and the sign-in link signed-out visitors see instead
@@ -107,6 +108,8 @@ src/
 │   ├── emoji.ts              - Flag and emoji image paths, sizes and medal names
 │   ├── emoji-images.ts       - Generated manifest of the images in `public/emoji/` (don't edit; run `npm run emoji:build`)
 │   ├── statistics.ts         - 30+ statistics calculation functions
+│   ├── social-proof.ts       - Homepage totals read from MongoDB on each daily revalidation: average rating and count (`feedback`), images downloaded and calendars with a trip (`tracking_events`). A total covering fewer than 10 people is left out, counts show rounded down with "+", the average is rounded down, and without `MONGODB_URI` or after 5 s the homepage renders without them
+│   ├── testimonials.ts       - Quotes shown on the homepage, picked by hand from feedback: verbatim (cuts only, never rewording), nothing that identifies the sender, and only feedback sent from `QUOTES_ALLOWED_FROM`, when /privacy started saying quotes may be shown; the test enforces the date
 │   ├── countries.ts          - Country data and lookup
 │   ├── storage.ts            - LocalStorage persistence with Zod validation
 │   ├── day-notes.ts          - Day notes (up to 200 characters a day, signed-in only): schema, local storage apart from the visits, edit and merge helpers

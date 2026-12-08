@@ -23,12 +23,12 @@ function mockData({
   rating = { average: 4.8, count: 17, devices: 16 },
   downloads = 2188,
   downloadDevices = 979,
-  calendars = 1588,
+  makers = 1588,
 }: {
   rating?: { average: number; count: number; devices: number } | null
   downloads?: number
   downloadDevices?: number
-  calendars?: number
+  makers?: number
 } = {}) {
   feedback.aggregate.mockReturnValue(rows(rating ? [rating] : []))
   tracking.countDocuments.mockResolvedValue(downloads)
@@ -37,7 +37,7 @@ function mockData({
       const devices =
         pipeline[0].$match?.type === 'image_download_click'
           ? downloadDevices
-          : calendars
+          : makers
       return rows(devices > 0 ? [{ devices }] : [])
     }
   )
@@ -81,15 +81,15 @@ describe('getSocialProof', () => {
     vi.clearAllMocks()
   })
 
-  it('returns the rating, downloads and calendars', async () => {
+  it('returns the rating, downloads and makers', async () => {
     await expect(getSocialProof()).resolves.toEqual({
       rating: { average: 4.8, count: 17 },
       downloads: 2188,
-      calendars: 1588,
+      makers: 1588,
     })
   })
 
-  it('counts calendars from trips that were added', async () => {
+  it('counts makers as people who added a trip', async () => {
     await getSocialProof()
 
     expect(tracking.aggregate).toHaveBeenCalledWith(
@@ -106,7 +106,7 @@ describe('getSocialProof', () => {
       rating: { average: 5, count: 12, devices: 9 },
       downloads: 40,
       downloadDevices: 9,
-      calendars: 9,
+      makers: 9,
     })
 
     await expect(getSocialProof()).resolves.toEqual(NO_SOCIAL_PROOF)
@@ -117,13 +117,13 @@ describe('getSocialProof', () => {
       rating: { average: 5, count: 10, devices: 10 },
       downloads: 25,
       downloadDevices: 10,
-      calendars: 10,
+      makers: 10,
     })
 
     await expect(getSocialProof()).resolves.toEqual({
       rating: { average: 5, count: 10 },
       downloads: 25,
-      calendars: 10,
+      makers: 10,
     })
   })
 

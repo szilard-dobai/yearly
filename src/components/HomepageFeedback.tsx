@@ -1,13 +1,20 @@
 import { AnimatedSection } from '@/components/AnimatedSection'
+import { Flag } from '@/components/Emoji'
 import { ProductName } from '@/components/ProductName'
 import StarRating from '@/components/StarRating'
 import { StandardCard } from '@/components/ui/card-variants'
+import { getCountryByCode } from '@/lib/countries'
+import { FEEDBACK_TAG_LABELS } from '@/lib/feedback/types'
 import {
   formatAtLeast,
   formatAverageRating,
   type SocialProof,
 } from '@/lib/social-proof'
-import { formatSentOn, TESTIMONIALS } from '@/lib/testimonials'
+import {
+  formatSentOn,
+  TESTIMONIALS,
+  type Testimonial,
+} from '@/lib/testimonials'
 
 const STAT_COLUMNS = ['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3']
 
@@ -16,8 +23,8 @@ function filledStars(average: number) {
 }
 
 export function HomepageProofLine({ proof }: { proof: SocialProof }) {
-  const { rating, downloads } = proof
-  if (!rating && downloads === null) return null
+  const { rating, makers } = proof
+  if (!rating && makers === null) return null
 
   return (
     <p className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-x-3 gap-y-1.5 text-sm text-gray-600 dark:text-zinc-400">
@@ -30,15 +37,50 @@ export function HomepageProofLine({ proof }: { proof: SocialProof }) {
           </span>
         </span>
       )}
-      {rating && downloads !== null && (
+      {rating && makers !== null && (
         <span aria-hidden="true" className="hidden sm:inline">
           ·
         </span>
       )}
-      {downloads !== null && (
-        <span>{formatAtLeast(downloads)} images downloaded</span>
+      {makers !== null && (
+        <span>{formatAtLeast(makers)} people have made their Yearly</span>
       )}
     </p>
+  )
+}
+
+function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+  const { quote, tags, rating, sentOn, country } = testimonial
+
+  return (
+    <StandardCard className="h-full gap-0 px-7 py-7">
+      <figure className="flex h-full flex-col">
+        <StarRating value={rating} size="sm" />
+        {tags ? (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-gray-200 dark:border-white/8 bg-gray-50 dark:bg-[#1a1a1a] px-3 py-1 text-sm text-gray-700 dark:text-zinc-300"
+              >
+                {FEEDBACK_TAG_LABELS[tag]}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <blockquote className="mt-4 text-gray-900 dark:text-zinc-100 text-xl font-serif leading-relaxed">
+            &ldquo;{quote}&rdquo;
+          </blockquote>
+        )}
+        <figcaption className="mt-auto flex items-center gap-2 pt-5 text-sm text-gray-500 dark:text-zinc-500">
+          <Flag code={country} className="text-base" />
+          <span>
+            {getCountryByCode(country)?.name ?? country} ·{' '}
+            {formatSentOn(sentOn)}
+          </span>
+        </figcaption>
+      </figure>
+    </StandardCard>
   )
 }
 
@@ -49,13 +91,13 @@ export function HomepageFeedback({ proof }: { proof: SocialProof }) {
       label: `average of ${proof.rating.count} ratings`,
       stars: filledStars(proof.rating.average),
     },
+    proof.makers !== null && {
+      value: formatAtLeast(proof.makers),
+      label: 'people have made their Yearly',
+    },
     proof.downloads !== null && {
       value: formatAtLeast(proof.downloads),
       label: 'images downloaded',
-    },
-    proof.calendars !== null && {
-      value: formatAtLeast(proof.calendars),
-      label: 'travel calendars made',
     },
   ].filter((stat) => !!stat)
 
@@ -113,30 +155,10 @@ export function HomepageFeedback({ proof }: { proof: SocialProof }) {
           <li key={testimonial.sentOn}>
             <AnimatedSection
               animation="fadeInUpOnViewWithDelay"
-              delay={idx * 0.1}
+              delay={(idx % 2) * 0.1}
               className="h-full"
             >
-              <StandardCard className="h-full gap-0 px-8 py-8">
-                <figure className="flex-1">
-                  {testimonial.rating !== null && (
-                    <StarRating value={testimonial.rating} size="sm" />
-                  )}
-                  <blockquote className="mt-4 text-gray-900 dark:text-zinc-100 text-xl font-serif leading-relaxed">
-                    &ldquo;{testimonial.quote}&rdquo;
-                  </blockquote>
-                  <figcaption className="mt-4 text-sm text-gray-500 dark:text-zinc-500">
-                    In-app feedback, {formatSentOn(testimonial.sentOn)}
-                  </figcaption>
-                </figure>
-                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-white/8">
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-zinc-500">
-                    What we changed
-                  </p>
-                  <p className="mt-2 text-gray-600 dark:text-zinc-400 leading-relaxed">
-                    {testimonial.change}
-                  </p>
-                </div>
-              </StandardCard>
+              <TestimonialCard testimonial={testimonial} />
             </AnimatedSection>
           </li>
         ))}

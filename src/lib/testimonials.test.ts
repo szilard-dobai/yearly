@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { getCountryByCode } from '@/lib/countries'
+import { HIGH_RATING_TAGS } from '@/lib/feedback/types'
 import { formatSentOn, QUOTES_ALLOWED_FROM, TESTIMONIALS } from './testimonials'
 
 describe('TESTIMONIALS', () => {
   it.each(TESTIMONIALS)(
-    'quotes feedback sent once /privacy said quotes may be shown ($sentOn)',
+    'shows feedback sent once /privacy said it may be shown ($sentOn)',
     ({ sentOn }) => {
       expect(sentOn >= QUOTES_ALLOWED_FROM).toBe(true)
     }
@@ -12,14 +14,30 @@ describe('TESTIMONIALS', () => {
   it.each(TESTIMONIALS)(
     'has no contact details or links ($sentOn)',
     ({ quote }) => {
-      expect(quote).not.toMatch(/@|https?:|www\.|\+?\d[\d\s-]{6,}/)
+      expect(quote ?? '').not.toMatch(/@|https?:|www\.|\+?\d[\d\s-]{6,}/)
     }
   )
 
   it.each(TESTIMONIALS)(
-    'has a whole-star rating or none ($sentOn)',
+    'has a whole-star rating of 4 or 5 ($sentOn)',
     ({ rating }) => {
-      expect(rating === null || [1, 2, 3, 4, 5].includes(rating)).toBe(true)
+      expect([4, 5]).toContain(rating)
+    }
+  )
+
+  it.each(TESTIMONIALS)(
+    'shows only topics offered for a high rating ($sentOn)',
+    ({ tags }) => {
+      for (const tag of tags ?? []) {
+        expect(HIGH_RATING_TAGS).toContain(tag)
+      }
+    }
+  )
+
+  it.each(TESTIMONIALS)(
+    'has a country with a flag ($sentOn)',
+    ({ country }) => {
+      expect(getCountryByCode(country)).toBeDefined()
     }
   )
 

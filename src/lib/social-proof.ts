@@ -6,13 +6,13 @@ const QUERY_TIMEOUT_MS = 5000
 export interface SocialProof {
   rating: { average: number; count: number } | null
   downloads: number | null
-  calendars: number | null
+  makers: number | null
 }
 
 export const NO_SOCIAL_PROOF: SocialProof = {
   rating: null,
   downloads: null,
-  calendars: null,
+  makers: null,
 }
 
 const IMAGE_DOWNLOADS = { type: 'image_download_click' }
@@ -49,7 +49,7 @@ async function loadSocialProof(): Promise<SocialProof> {
     getTrackingCollection(),
   ])
 
-  const [ratings, downloads, downloadDevices, calendars] = await Promise.all([
+  const [ratings, downloads, downloadDevices, makers] = await Promise.all([
     feedback
       .aggregate<{ average: number; count: number; devices: number }>([
         { $match: { rating: { $ne: null } } },
@@ -83,7 +83,7 @@ async function loadSocialProof(): Promise<SocialProof> {
         ? { average: rating.average, count: rating.count }
         : null,
     downloads: downloadDevices >= MIN_PEOPLE_FOR_TOTALS ? downloads : null,
-    calendars: calendars >= MIN_PEOPLE_FOR_TOTALS ? calendars : null,
+    makers: makers >= MIN_PEOPLE_FOR_TOTALS ? makers : null,
   }
 }
 

@@ -1,27 +1,41 @@
+import type { FeedbackTag } from '@/lib/feedback/types'
+
 export const QUOTES_ALLOWED_FROM = '2026-11-15'
 
-export interface Testimonial {
-  quote: string
-  rating: number | null
+interface TestimonialBase {
+  rating: number
   sentOn: string
-  change: string
+  country: string
 }
+
+export type Testimonial = TestimonialBase &
+  ({ quote: string; tags?: never } | { quote?: never; tags: FeedbackTag[] })
 
 export const TESTIMONIALS: readonly Testimonial[] = [
   {
     quote:
-      'Can you add more years in the picklist? I want to add my past 15 years of travel starting around 2011. It would be great to reminisce all of those years and see the countries I visited through your lovely calendar.',
+      'I want to add my past 15 years of travel starting around 2011. It would be great to reminisce all of those years and see the countries I visited through your lovely calendar.',
     rating: 5,
     sentOn: '2026-12-04',
-    change:
-      'Yearly now goes back to 2000, so every one of those years can have its own calendar.',
+    country: 'PH',
   },
   {
     quote: 'I love this tool, great job!',
     rating: 5,
     sentOn: '2026-12-03',
-    change:
-      'They also asked for a note on each day and weekday letters above each month. Both are in Yearly now. Notes come with a free account, and the letters are in Settings.',
+    country: 'PT',
+  },
+  {
+    tags: ['design', 'stats', 'easy_to_use', 'sharing'],
+    rating: 5,
+    sentOn: '2026-11-27',
+    country: 'SG',
+  },
+  {
+    tags: ['design', 'stats', 'easy_to_use'],
+    rating: 5,
+    sentOn: '2026-11-26',
+    country: 'NO',
   },
 ]
 

@@ -2,7 +2,7 @@ export const PAGE_UPDATED = {
   home: '2026-12-08',
   create: '2026-11-24',
   videos: '2026-12-01',
-  privacy: '2026-12-04',
+  privacy: '2026-12-08',
   terms: '2026-12-01',
 } as const
 

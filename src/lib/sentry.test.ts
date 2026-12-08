@@ -141,7 +141,46 @@ describe('Sentry options', () => {
     expect(click.message).toBe('div.grid > button[type="button"]')
 
     const fetch = { category: 'fetch', message: 'GET /api/calendar' }
-    expect(scrubBreadcrumb(fetch)).toBe(fetch)
+    expect(scrubBreadcrumb(fetch)).toEqual(fetch)
+  })
+
+  it('drops the secret part of Slack webhook URLs from request breadcrumbs', () => {
+    const breadcrumb = scrubBreadcrumb({
+      category: 'http',
+      type: 'http',
+      data: {
+        url: 'https://hooks.slack.com/services/T0FAKE123/B0FAKE456/fakeWebhookSecret',
+        status_code: 500,
+      },
+    })
+
+    expect(JSON.stringify(breadcrumb)).not.toMatch(/T0FAKE|fakeWebhookSecret/)
+    expect(breadcrumb.data).toEqual({
+      url: 'https://hooks.slack.com/services/[Filtered]',
+      status_code: 500,
+    })
+  })
+
+  it('drops the secret part of Slack webhook URLs from server request spans', () => {
+    const span = scrubSpan({
+      name: 'POST https://hooks.slack.com/services/T0FAKE123/B0FAKE456/fakeWebhookSecret',
+      attributes: {
+        'url.full': {
+          value:
+            'https://hooks.slack.com/services/T0FAKE123/B0FAKE456/fakeWebhookSecret',
+          type: 'string',
+        },
+        'url.path': '/services/T0FAKE123/B0FAKE456/fakeWebhookSecret',
+        'url.domain': 'hooks.slack.com',
+        'http.response_status_code': 200,
+      },
+    })
+
+    expect(JSON.stringify(span)).not.toMatch(/T0FAKE|fakeWebhookSecret/)
+    expect(span.name).toBe('POST https://hooks.slack.com/services/[Filtered]')
+    expect(span.attributes['url.path']).toBe('/services/[Filtered]')
+    expect(span.attributes['url.domain']).toBe('hooks.slack.com')
+    expect(span.attributes['http.response_status_code']).toBe(200)
   })
 
   it('drops element labels from page timings, such as the tapped day', () => {

@@ -63,29 +63,35 @@ export const CLIENT_DATA_COLLECTION: DataCollection = {
 }
 
 const LABEL_ATTRIBUTES = /\[(?:aria-label|title|alt)="[^"]*"\]/g
+const SLACK_WEBHOOK_PATH = /\/services\/T[A-Z0-9]+\/[^\s"'?#]+/g
 
-function scrubLabels(text: string) {
-  return text.replace(LABEL_ATTRIBUTES, '')
+function scrubText(text: string) {
+  return text
+    .replace(LABEL_ATTRIBUTES, '')
+    .replace(SLACK_WEBHOOK_PATH, '/services/[Filtered]')
 }
 
 function scrubAttribute(value: unknown): unknown {
-  if (typeof value === 'string') return scrubLabels(value)
+  if (typeof value === 'string') return scrubText(value)
   if (
     value &&
     typeof value === 'object' &&
     'value' in value &&
     typeof value.value === 'string'
   ) {
-    return { ...value, value: scrubLabels(value.value) }
+    return { ...value, value: scrubText(value.value) }
   }
   return value
 }
 
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
-  if (!breadcrumb.category?.startsWith('ui.') || !breadcrumb.message) {
-    return breadcrumb
+  const { message, data } = breadcrumb
+  const url = data?.url
+  return {
+    ...breadcrumb,
+    message: message && scrubText(message),
+    data: typeof url === 'string' ? { ...data, url: scrubText(url) } : data,
   }
-  return { ...breadcrumb, message: scrubLabels(breadcrumb.message) }
 }
 
 export function scrubSpan<
@@ -93,7 +99,7 @@ export function scrubSpan<
 >(span: T): T {
   return {
     ...span,
-    name: scrubLabels(span.name),
+    name: scrubText(span.name),
     attributes: Object.fromEntries(
       Object.entries(span.attributes).map(([key, value]) => [
         key,

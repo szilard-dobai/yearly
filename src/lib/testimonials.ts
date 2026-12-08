@@ -13,8 +13,7 @@ export type Testimonial = TestimonialBase &
 
 export const TESTIMONIALS: readonly Testimonial[] = [
   {
-    quote:
-      'I want to add my past 15 years of travel starting around 2011. It would be great to reminisce all of those years and see the countries I visited through your lovely calendar.',
+    quote: '…see the countries I visited through your lovely calendar.',
     rating: 5,
     sentOn: '2026-12-04',
     country: 'PH',

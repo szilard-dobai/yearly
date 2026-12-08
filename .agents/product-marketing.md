@@ -1,7 +1,7 @@
 # Product Marketing Context
 
-**Document version:** v4
-**Last updated:** 2026-12-01
+**Document version:** v5
+**Last updated:** 2026-12-08
 
 ## Product Overview
 
@@ -108,7 +108,7 @@ Checked against US search results on 2026-11-07.
 - "what app is this?", "which calendar is this", "qual o app"
 - "yearly world", "my year in travel", "travel year", "calendar travel"
 
-**How they describe us:** No verbatim reviews collected yet. The feedback collection (star rating + message) is the place to pull them from.
+**How they describe us:** "your lovely calendar", "I love this tool, great job!" (in-app feedback, Dec 2026). Messages are mostly feature requests; the feedback collection (star rating + message) is the place to pull more from. Quote only feedback sent from 15 Nov 2026, word for word.
 
 **Words to use:** your year, travel, countries, flags, calendar, days, trips, share, free, no sign-up needed, free account, save your calendar, see it on any phone or computer.
 
@@ -151,9 +151,11 @@ Checked against US search results on 2026-11-07.
 - Late-Oct 2026 Singapore burst: about 750 new devices, 93% mobile.
 - Of homepage visitors in that burst: 73% clicked through to /create, 59% tried adding a trip, 46% downloaded an image.
 - "yearly world": 308 clicks at 77.8% CTR, position 1.3 (Search Console, 16 months to 7 Nov 2026).
+- All time to 8 Dec 2026: 17 in-app ratings, all 5 stars (16 browsers); 2,188 images downloaded from 979 browsers; 1,588 browsers added a trip; 4,523 browsers visited at all. The homepage shows these live, rounded down ("2,100+ images downloaded", "1,500+ people have made their Yearly").
+- Rating chips picked with 4–5 stars: Easy to use 9, Love the stats 7, Looks great 5, Fun to share 4.
 
 **Customers:** Consumers; no logos.
-**Testimonials:** None collected yet.
+**Testimonials:** Four on the homepage (`src/lib/testimonials.ts`), each with stars, flag and date: "…see the countries I visited through your lovely calendar" (Philippines, 4 Dec 2026), "I love this tool, great job!" (Portugal, 3 Dec 2026), and two 5-star ratings shown with the topics picked (Singapore and Norway, late Nov 2026).
 **Value themes:**
 
 | Theme                 | Proof                                                              |
@@ -174,6 +176,8 @@ _Decisions and tested lessons. Newest first. Keep it to about 20 active entries.
 
 | Date       | Learning                                                                                                                   | Evidence                                                                                                                                          | Applies to                    | Status                |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------- |
+| 2026-12-08 | Social proof: browsers that added a trip count as "people have made their Yearly"; never all visitors, never "loved by"    | Owner's call: one browser per person is the usual analytics shortcut; the 4,500 visitors include people who left at once; ratings carry sentiment | Copywriting, CRO              | active                |
+| 2026-12-08 | Picked feedback topics ("Easy to use") show as pills with the rating, never in quote marks                                 | They're our words; the feedback-publishing rule says only people's own words go in quotes                                                         | Copywriting, social           | active                |
 | 2026-12-01 | Videos are on sale: say "$2.99 per pack, paid once" and that the preview of your own video is free; the images stay free   | Launch decision; "free" must stay true for the images                                                                                             | Copywriting, CRO, FAQ, schema | active                |
 | 2026-11-14 | Accounts are optional: every account prompt says Yearly works without one, and "free, no sign-up needed" stays true        | Decision by the owner when adding accounts; sign-up walls are a listed anxiety (Switching Dynamics)                                               | Copywriting, CRO, FAQ, emails | active                |
 | 2026-11-07 | Lead non-brand SEO with "travel year in review" / "year in travel"; use "travel calendar" only as a descriptor             | US results for "travel calendar" and "calendar travel" are planning templates and wall calendars; "calendar travel" had 260 impressions, 0 clicks | SEO, copywriting              | watch                 |
@@ -185,6 +189,7 @@ _Decisions and tested lessons. Newest first. Keep it to about 20 active entries.
 
 _Newest first. One line per revision: what changed and why._
 
+- v5 (2026-12-08) — Proof Points: live homepage totals, rating chips and the first four testimonials; Learnings on counting people and on showing picked topics.
 - v4 (2026-12-01) — Videos on sale: business model, the "Is it really free?" answer and a new Learning replace the fake-door wording.
 - v3 (2026-11-14) — Added the "Do you track me?" objection after adding the Share usage stats opt-out and GDPR details to the privacy page.
 - v2 (2026-11-14) — Added optional free accounts (emailed code or Google) to Product, Differentiation, Objections, Customer Language and Glossary; new Learning that account copy always says Yearly works without one.

@@ -245,9 +245,10 @@ export default function PrivacyPage() {
               your rating, message, topics, device type and country.
             </p>
             <p>
-              We may show star ratings and short quotes from feedback on
-              yearly.world and our social media. We quote your words as you
-              wrote them, and leave out anything that could identify you.
+              We may show star ratings, short quotes and the topics you picked
+              on yearly.world and our social media, with the flag of the country
+              you sent them from. We quote your words as you wrote them, and
+              leave out anything that could identify you.
             </p>
           </Section>
 

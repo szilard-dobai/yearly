@@ -94,8 +94,8 @@ export function MonthVideo({ data, theme, weekStartsOn }: MonthVideoProps) {
   const top = interpolate(settled, [0, 1], [fillTop, 250])
   const counterIn = fadeUp(frame, FILL_START, 16, 20)
   const counterOut = interpolate(frame, [settle, settle + 10], [1, 0], clamp)
-  const hook = `Where did ${monthName}`
-  const title = `Your ${monthName}, at a glance.`
+  const hook = `Where ${monthName}`
+  const title = `My ${monthName}, at a glance.`
 
   const num = (value: number, i: number, digits = 0) =>
     countUp(frame, stats + i * 5, 30, value).toFixed(digits)
@@ -127,11 +127,11 @@ export function MonthVideo({ data, theme, weekStartsOn }: MonthVideoProps) {
         }}
       >
         <WordReveal
-          lines={[hook, 'take you?']}
+          lines={[hook, 'took me']}
           start={4}
           size={fitSize(hook, 120, 1700)}
           color={palette.heading}
-          italicWords={['you']}
+          italicWords={['me']}
           stagger={4}
         />
       </div>

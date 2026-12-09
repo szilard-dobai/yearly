@@ -144,11 +144,11 @@ export function StatsVideo({ data, theme }: VideoProps) {
         }}
       >
         <WordReveal
-          lines={[`Your ${data.year},`, 'by the numbers.']}
+          lines={['I did the math', `on ${data.year}.`]}
           start={4}
           size={120}
           color={palette.heading}
-          italicWords={['numbers']}
+          italicWords={['math']}
         />
       </AbsoluteFill>
 
@@ -196,14 +196,14 @@ export function StatsVideo({ data, theme }: VideoProps) {
       <Beat
         start={BEATS[2]}
         value={`${pct}%`}
-        label="of the year, away"
+        label="of my year, away"
         palette={palette}
       />
       {s.busiestMonth && (
         <Beat
           start={BEATS[3]}
           value={MONTH_NAMES[s.busiestMonth.month]}
-          label="was your busiest month"
+          label="was my busiest month"
           sub={`${s.busiestMonth.days} ${plural(s.busiestMonth.days, 'day', 'days')} on the road`}
           palette={palette}
         />
@@ -212,11 +212,11 @@ export function StatsVideo({ data, theme }: VideoProps) {
       {showCard && (
         <div style={{ position: 'absolute', left: 0, right: 0, top: 104 }}>
           <WordReveal
-            lines={['All of it, in one card.']}
+            lines={['My whole year, in one card.']}
             start={CARD + 4}
             size={76}
             color={palette.heading}
-            italicWords={['one']}
+            italicWords={['whole']}
           />
         </div>
       )}

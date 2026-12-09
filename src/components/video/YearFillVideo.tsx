@@ -85,18 +85,18 @@ export function YearFillVideo({ data, theme, weekStartsOn }: VideoProps) {
         }}
       >
         <WordReveal
-          lines={[`Where did ${data.year}`, 'take you?']}
+          lines={[`Where ${data.year}`, 'took me']}
           start={4}
           size={120}
           color={palette.heading}
-          italicWords={['you']}
+          italicWords={['me']}
           stagger={4}
         />
       </div>
 
       <div style={{ position: 'absolute', left: 0, right: 0, top: 112 }}>
         <WordReveal
-          lines={['Your year, at a glance.']}
+          lines={['My year, at a glance.']}
           start={fillEnd + 16}
           size={80}
           color={palette.heading}

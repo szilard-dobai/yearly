@@ -177,11 +177,11 @@ export function EndCard({ palette }: { palette: Palette }) {
         <Wordmark size={110} color={palette.heading} />
       </div>
       <WordReveal
-        lines={['Your year, at a glance.']}
+        lines={['Your turn.']}
         start={12}
         size={76}
         color={palette.heading}
-        italicWords={['glance']}
+        italicWords={['turn']}
       />
       <div
         style={{

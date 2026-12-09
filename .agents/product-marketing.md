@@ -1,7 +1,7 @@
 # Product Marketing Context
 
-**Document version:** v5
-**Last updated:** 2026-12-08
+**Document version:** v6
+**Last updated:** 2026-12-09
 
 ## Product Overview
 
@@ -174,21 +174,23 @@ Checked against US search results on 2026-11-07.
 
 _Decisions and tested lessons. Newest first. Keep it to about 20 active entries._
 
-| Date       | Learning                                                                                                                   | Evidence                                                                                                                                          | Applies to                    | Status                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------- |
-| 2026-12-08 | Social proof: browsers that added a trip count as "people have made their Yearly"; never all visitors, never "loved by"    | Owner's call: one browser per person is the usual analytics shortcut; the 4,500 visitors include people who left at once; ratings carry sentiment | Copywriting, CRO              | active                |
-| 2026-12-08 | Picked feedback topics ("Easy to use") show as pills with the rating, never in quote marks                                 | They're our words; the feedback-publishing rule says only people's own words go in quotes                                                         | Copywriting, social           | active                |
-| 2026-12-01 | Videos are on sale: say "$2.99 per pack, paid once" and that the preview of your own video is free; the images stay free   | Launch decision; "free" must stay true for the images                                                                                             | Copywriting, CRO, FAQ, schema | active                |
-| 2026-11-14 | Accounts are optional: every account prompt says Yearly works without one, and "free, no sign-up needed" stays true        | Decision by the owner when adding accounts; sign-up walls are a listed anxiety (Switching Dynamics)                                               | Copywriting, CRO, FAQ, emails | active                |
-| 2026-11-07 | Lead non-brand SEO with "travel year in review" / "year in travel"; use "travel calendar" only as a descriptor             | US results for "travel calendar" and "calendar travel" are planning templates and wall calendars; "calendar travel" had 260 impressions, 0 clicks | SEO, copywriting              | watch                 |
-| 2026-11-07 | Homepage copy is about travel that already happened; don't mention planning even though next year is selectable            | Decision: planning searches are a different intent with entrenched competitors                                                                    | SEO, copywriting              | active                |
-| 2026-11-07 | Say the images are free and that an optional paid animated version is being tested; never imply the images will cost money | Decision: keeps "free" true while the $1.99/$2.99 fake door runs                                                                                  | Copywriting, FAQ, schema      | superseded 2026-12-01 |
-| 2026-11-07 | Brand search from the watermark is the main channel; keep "Yearly" and "yearly.world" prominent and never rename           | "yearly world" 308 of 760 Search Console clicks; Oct burst came via brand search                                                                  | SEO, copywriting, exports     | active                |
+| Date       | Learning                                                                                                                                                            | Evidence                                                                                                                                          | Applies to                    | Status                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------- |
+| 2026-12-09 | Text inside the videos is in the poster's voice, first person ("Where 2026 took me", "My June, at a glance."); only the end card turns to the viewer ("Your turn.") | Owner's call: people buy the videos to show off their year on Instagram and Threads, so second person read as Yearly talking to the poster        | Copywriting, video, social    | active                |
+| 2026-12-08 | Social proof: browsers that added a trip count as "people have made their Yearly"; never all visitors, never "loved by"                                             | Owner's call: one browser per person is the usual analytics shortcut; the 4,500 visitors include people who left at once; ratings carry sentiment | Copywriting, CRO              | active                |
+| 2026-12-08 | Picked feedback topics ("Easy to use") show as pills with the rating, never in quote marks                                                                          | They're our words; the feedback-publishing rule says only people's own words go in quotes                                                         | Copywriting, social           | active                |
+| 2026-12-01 | Videos are on sale: say "$2.99 per pack, paid once" and that the preview of your own video is free; the images stay free                                            | Launch decision; "free" must stay true for the images                                                                                             | Copywriting, CRO, FAQ, schema | active                |
+| 2026-11-14 | Accounts are optional: every account prompt says Yearly works without one, and "free, no sign-up needed" stays true                                                 | Decision by the owner when adding accounts; sign-up walls are a listed anxiety (Switching Dynamics)                                               | Copywriting, CRO, FAQ, emails | active                |
+| 2026-11-07 | Lead non-brand SEO with "travel year in review" / "year in travel"; use "travel calendar" only as a descriptor                                                      | US results for "travel calendar" and "calendar travel" are planning templates and wall calendars; "calendar travel" had 260 impressions, 0 clicks | SEO, copywriting              | watch                 |
+| 2026-11-07 | Homepage copy is about travel that already happened; don't mention planning even though next year is selectable                                                     | Decision: planning searches are a different intent with entrenched competitors                                                                    | SEO, copywriting              | active                |
+| 2026-11-07 | Say the images are free and that an optional paid animated version is being tested; never imply the images will cost money                                          | Decision: keeps "free" true while the $1.99/$2.99 fake door runs                                                                                  | Copywriting, FAQ, schema      | superseded 2026-12-01 |
+| 2026-11-07 | Brand search from the watermark is the main channel; keep "Yearly" and "yearly.world" prominent and never rename                                                    | "yearly world" 308 of 760 Search Console clicks; Oct burst came via brand search                                                                  | SEO, copywriting, exports     | active                |
 
 ## Changelog
 
 _Newest first. One line per revision: what changed and why._
 
+- v6 (2026-12-09) — Learning: video text speaks as the poster, in first person; the end card hands over to the viewer.
 - v5 (2026-12-08) — Proof Points: live homepage totals, rating chips and the first four testimonials; Learnings on counting people and on showing picked topics.
 - v4 (2026-12-01) — Videos on sale: business model, the "Is it really free?" answer and a new Learning replace the fake-door wording.
 - v3 (2026-11-14) — Added the "Do you track me?" objection after adding the Share usage stats opt-out and GDPR details to the privacy page.

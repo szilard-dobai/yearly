@@ -35,9 +35,15 @@ interface SettingsProps {
   year: number
   visitCount: number
   onReset: () => void
+  signedIn?: boolean
 }
 
-export default function Settings({ year, visitCount, onReset }: SettingsProps) {
+export default function Settings({
+  year,
+  visitCount,
+  onReset,
+  signedIn = false,
+}: SettingsProps) {
   const { settings, actions } = useSettings()
   const usageStatsOff = useTrackingOptedOut()
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false)
@@ -100,6 +106,24 @@ export default function Settings({ year, visitCount, onReset }: SettingsProps) {
           }
         />
       </div>
+
+      {signedIn && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <Label htmlFor="show-notes">Show notes</Label>
+            <p className="text-sm text-muted-foreground">
+              List each month&apos;s notes under it on the calendar
+            </p>
+          </div>
+          <Switch
+            id="show-notes"
+            checked={settings.showNotes}
+            onCheckedChange={(showNotes) =>
+              actions.updateSettings({ showNotes })
+            }
+          />
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5">

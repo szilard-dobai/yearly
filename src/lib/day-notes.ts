@@ -64,6 +64,17 @@ export function mergeDayNotes(
   return merged
 }
 
+export function groupNotesByMonth(notes: DayNotes, year: number): DayNotes[] {
+  const months: DayNotes[] = Array.from({ length: 12 }, () => ({}))
+  const prefix = `${year}-`
+  for (const key of Object.keys(notes).sort()) {
+    if (!key.startsWith(prefix)) continue
+    const month = months[Number(key.slice(5, 7)) - 1]
+    if (month) month[key] = notes[key]
+  }
+  return months
+}
+
 export function loadDayNotes(): DayNotes {
   try {
     const json = localStorage.getItem(NOTES_STORAGE_KEY)

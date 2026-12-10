@@ -6,19 +6,22 @@ import {
   WEEKDAY_LETTERS,
 } from '../lib/constants'
 import { useSettings } from '@/lib/contexts/SettingsContext'
+import type { DayNotes } from '@/lib/day-notes'
 import { toDayKey } from '@/lib/selection'
 import DateCell from './DateCell'
+import MonthNotes from './MonthNotes'
 import { Download } from 'lucide-react'
 
 interface MonthGridProps {
   year: number
   month: number
   countriesByDay: ReadonlyMap<string, string>
-  notedDays?: ReadonlySet<string> | null
+  notes?: DayNotes | null
   selectionStartKey?: string | null
   selectionEndKey?: string | null
   focusKey?: string | null
   onSelectMonth?: () => void
+  onSelectDay?: (dayKey: string) => void
   onExport?: () => void
 }
 
@@ -26,11 +29,12 @@ export default function MonthGrid({
   year,
   month,
   countriesByDay,
-  notedDays = null,
+  notes = null,
   selectionStartKey = null,
   selectionEndKey = null,
   focusKey = null,
   onSelectMonth,
+  onSelectDay,
   onExport,
 }: MonthGridProps) {
   const { settings } = useSettings()
@@ -119,13 +123,23 @@ export default function MonthGrid({
                     isEnd || dayIndex === 6 || week[dayIndex + 1] === null
                   }
                   tabbable={key !== null && key === focusKey}
-                  hasNote={key !== null && notedDays?.has(key) === true}
+                  hasNote={
+                    key !== null && notes !== null && Object.hasOwn(notes, key)
+                  }
                 />
               )
             })}
           </div>
         ))}
       </div>
+
+      {settings.showNotes && notes && Object.keys(notes).length > 0 && (
+        <MonthNotes
+          monthName={MONTH_NAMES[month]}
+          notes={notes}
+          onSelectDay={onSelectDay}
+        />
+      )}
     </section>
   )
 }

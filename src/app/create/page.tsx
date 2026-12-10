@@ -323,10 +323,6 @@ function Create() {
     () => (signedIn ? buildDayMap(calendarData.visits) : null),
     [signedIn, calendarData.visits]
   )
-  const notedDays = useMemo(
-    () => (signedIn ? new Set(Object.keys(dayNotes)) : null),
-    [signedIn, dayNotes]
-  )
   const noteDay = selection && isSingleDay(selection) ? selection.anchor : null
 
   const handleNoteChange = (dayKey: string, text: string) => {
@@ -609,7 +605,7 @@ function Create() {
                   <CalendarGrid
                     year={selectedYear}
                     calendarData={calendarData}
-                    notedDays={notedDays}
+                    notes={signedIn ? dayNotes : null}
                     selection={selection}
                     onSelectionChange={handleSelectionChange}
                     onMonthExport={handleMonthExport}
@@ -804,6 +800,7 @@ function Create() {
                     year={selectedYear}
                     visitCount={visitsForSelectedYear}
                     onReset={handleResetCalendar}
+                    signedIn={signedIn}
                   />
                 </CardContent>
               </StandardCard>

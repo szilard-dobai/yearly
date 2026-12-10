@@ -72,21 +72,23 @@ function DateCell({
         aria-label={label}
         className="relative flex flex-col items-center justify-center w-full h-full rounded-md cursor-pointer outline-none transition-colors hover:bg-black/5 dark:hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-red-500/60 data-edge:ring-2 data-edge:ring-red-500 data-edge:bg-white dark:data-edge:bg-black"
       >
-        {hasVisits ? (
-          <DayFlags codes={codes} className="text-lg sm:text-2xl" />
-        ) : (
-          <span
-            className={`text-[10px] sm:text-sm font-medium ${showTodayHighlight ? 'text-red-500 font-bold' : 'text-gray-900 dark:text-white'}`}
-          >
-            {dayNumber}
-          </span>
-        )}
-        {hasNote && (
-          <span
-            data-testid="day-note-dot"
-            className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-red-500"
-          />
-        )}
+        <span className="relative flex">
+          {hasVisits ? (
+            <DayFlags codes={codes} className="text-lg sm:text-2xl" />
+          ) : (
+            <span
+              className={`text-[10px] leading-none sm:text-sm font-medium ${showTodayHighlight ? 'text-red-500 font-bold' : 'text-gray-900 dark:text-white'}`}
+            >
+              {dayNumber}
+            </span>
+          )}
+          {hasNote && (
+            <span
+              data-testid="day-note-dot"
+              className="absolute top-full left-1/2 mt-0.5 size-1 -translate-x-1/2 rounded-full bg-red-500"
+            />
+          )}
+        </span>
       </button>
     </div>
   )

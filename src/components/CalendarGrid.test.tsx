@@ -12,14 +12,18 @@ vi.mock('./MonthGrid', () => ({
     countriesByDay,
     selectionStartKey,
     selectionEndKey,
+    notes,
     onSelectMonth,
+    onSelectDay,
   }: {
     year: number
     month: number
     countriesByDay: ReadonlyMap<string, string>
     selectionStartKey?: string | null
     selectionEndKey?: string | null
+    notes?: Record<string, string> | null
     onSelectMonth?: () => void
+    onSelectDay?: (dayKey: string) => void
   }) => (
     <div
       data-testid={`month-grid-${month}`}
@@ -31,11 +35,19 @@ vi.mock('./MonthGrid', () => ({
         .join(' ')}
       data-selection-start={selectionStartKey ?? ''}
       data-selection-end={selectionEndKey ?? ''}
+      data-notes={notes ? Object.keys(notes).join(' ') : 'none'}
     >
       Month {month} - Year {year}
       {onSelectMonth && (
         <button onClick={onSelectMonth}>Select month {month}</button>
       )}
+      {onSelectDay &&
+        notes &&
+        Object.keys(notes).map((key) => (
+          <button key={key} onClick={() => onSelectDay(key)}>
+            Open {key}
+          </button>
+        ))}
     </div>
   ),
 }))
@@ -193,6 +205,80 @@ describe('CalendarGrid', () => {
       expect(
         screen.queryByRole('button', { name: /select month/i })
       ).not.toBeInTheDocument()
+    })
+  })
+
+  describe('notes', () => {
+    const notes = {
+      '2024-03-14': 'Six Nations',
+      '2024-01-17': 'Clásico',
+      '2024-03-02': 'Flight out',
+      '2023-12-31': 'Hogmanay',
+    }
+
+    it('gives each month the notes of its own days in this year', () => {
+      renderWithSettings(
+        <CalendarGrid
+          year={2024}
+          calendarData={mockCalendarData}
+          notes={notes}
+        />
+      )
+
+      expect(screen.getByTestId('month-grid-0')).toHaveAttribute(
+        'data-notes',
+        '2024-01-17'
+      )
+      expect(screen.getByTestId('month-grid-1')).toHaveAttribute(
+        'data-notes',
+        ''
+      )
+      expect(screen.getByTestId('month-grid-2')).toHaveAttribute(
+        'data-notes',
+        '2024-03-02 2024-03-14'
+      )
+      expect(screen.getByTestId('month-grid-11')).toHaveAttribute(
+        'data-notes',
+        ''
+      )
+    })
+
+    it('passes no notes when there are none to show', () => {
+      renderWithSettings(
+        <CalendarGrid year={2024} calendarData={mockCalendarData} />
+      )
+
+      expect(screen.getByTestId('month-grid-0')).toHaveAttribute(
+        'data-notes',
+        'none'
+      )
+    })
+
+    it('selects just that day when a note is chosen', async () => {
+      const user = userEvent.setup()
+      const onSelectionChange = vi.fn()
+
+      renderWithSettings(
+        <CalendarGrid
+          year={2024}
+          calendarData={mockCalendarData}
+          notes={notes}
+          selection={{
+            anchor: '2024-03-01',
+            focus: '2024-03-01',
+            method: 'tap',
+          }}
+          onSelectionChange={onSelectionChange}
+        />
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Open 2024-03-14' }))
+
+      expect(onSelectionChange).toHaveBeenCalledWith({
+        anchor: '2024-03-14',
+        focus: '2024-03-14',
+        method: 'tap',
+      })
     })
   })
 

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { renderWithSettings } from '@/test/test-utils'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,6 +60,13 @@ describe('MonthGrid', () => {
     vi.clearAllMocks()
     localStorage.clear()
   })
+
+  function showNotes() {
+    localStorage.setItem(
+      'countries-in-year-settings',
+      JSON.stringify({ showNotes: true })
+    )
+  }
 
   function showWeekdays(weekStartsOn: number) {
     localStorage.setItem(
@@ -271,7 +278,7 @@ describe('MonthGrid', () => {
           year={2024}
           month={0}
           countriesByDay={calendar.countriesByDay(mockVisits)}
-          notedDays={new Set(['2024-01-02'])}
+          notes={{ '2024-01-02': 'Ski pass' }}
         />
       )
 
@@ -625,6 +632,113 @@ describe('MonthGrid', () => {
 
       // Verify we have the grid role
       expect(screen.getByRole('grid')).toBeInTheDocument()
+    })
+  })
+
+  describe('notes list', () => {
+    const notes = {
+      '2024-01-02': 'Ski pass pickup',
+      '2024-01-15': 'Hotel: Alpenhof',
+    }
+
+    it('does not list notes when the setting is off', () => {
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notes={notes}
+        />
+      )
+
+      expect(screen.queryByRole('list')).not.toBeInTheDocument()
+      expect(screen.queryByText('Ski pass pickup')).not.toBeInTheDocument()
+    })
+
+    it('lists the month notes under the grid with their day numbers', async () => {
+      showNotes()
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notes={notes}
+        />
+      )
+
+      const list = await screen.findByRole('list', {
+        name: 'Notes for January',
+      })
+      const items = within(list).getAllByRole('listitem')
+      expect(items.map((item) => item.textContent)).toEqual([
+        'January 2 Ski pass pickup',
+        'January 15 Hotel: Alpenhof',
+      ])
+    })
+
+    it('shows nothing extra for a month without notes', async () => {
+      showNotes()
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notes={{}}
+        />
+      )
+
+      await screen.findByRole('grid')
+      expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    })
+
+    it('opens the day when its note is chosen', async () => {
+      showNotes()
+      const user = userEvent.setup()
+      const onSelectDay = vi.fn()
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notes={notes}
+          onSelectDay={onSelectDay}
+        />
+      )
+
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'January 15 Hotel: Alpenhof',
+        })
+      )
+
+      expect(onSelectDay).toHaveBeenCalledWith('2024-01-15')
+    })
+
+    it('shows notes as plain text when days cannot be selected', async () => {
+      showNotes()
+      vi.mocked(calendar.getMonthData).mockReturnValue([])
+
+      renderWithSettings(
+        <MonthGrid
+          year={2024}
+          month={0}
+          countriesByDay={calendar.countriesByDay(mockVisits)}
+          notes={notes}
+        />
+      )
+
+      await screen.findByText('Hotel: Alpenhof')
+      expect(
+        screen.queryByRole('button', { name: /alpenhof/i })
+      ).not.toBeInTheDocument()
     })
   })
 })

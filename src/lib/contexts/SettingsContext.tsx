@@ -22,6 +22,7 @@ export interface Settings {
   colorScheme: ColorScheme
   highlightToday: boolean
   showWeekdays: boolean
+  showNotes: boolean
   exportFormat: ExportFormat
 }
 
@@ -32,6 +33,7 @@ const DEFAULT_SETTINGS: Settings = {
   colorScheme: 'system',
   highlightToday: true,
   showWeekdays: false,
+  showNotes: false,
   exportFormat: DEFAULT_EXPORT_FORMAT,
 }
 
@@ -62,6 +64,10 @@ function loadSettingsFromStorage(): Settings {
         typeof parsed.showWeekdays === 'boolean'
           ? parsed.showWeekdays
           : DEFAULT_SETTINGS.showWeekdays,
+      showNotes:
+        typeof parsed.showNotes === 'boolean'
+          ? parsed.showNotes
+          : DEFAULT_SETTINGS.showNotes,
       exportFormat: isExportFormat(parsed.exportFormat)
         ? parsed.exportFormat
         : DEFAULT_SETTINGS.exportFormat,

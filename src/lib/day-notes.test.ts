@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   clearDayNotes,
+  groupNotesByMonth,
   loadDayNotes,
   MAX_NOTE_LENGTH,
   MAX_NOTED_DAYS,
@@ -57,6 +58,38 @@ describe('setDayNote', () => {
     expect(setDayNote({}, D1, 'x'.repeat(250))[D1]).toHaveLength(
       MAX_NOTE_LENGTH
     )
+  })
+})
+
+describe('groupNotesByMonth', () => {
+  it('puts each note of the year under its month, in date order', () => {
+    const months = groupNotesByMonth(
+      {
+        '2026-03-14': 'Six Nations',
+        '2026-01-17': 'Clásico',
+        '2026-03-02': 'Flight out',
+        '2026-12-31': 'Hogmanay',
+      },
+      2026
+    )
+
+    expect(months).toHaveLength(12)
+    expect(Object.entries(months[0])).toEqual([['2026-01-17', 'Clásico']])
+    expect(Object.entries(months[2])).toEqual([
+      ['2026-03-02', 'Flight out'],
+      ['2026-03-14', 'Six Nations'],
+    ])
+    expect(Object.entries(months[11])).toEqual([['2026-12-31', 'Hogmanay']])
+    expect(months[1]).toEqual({})
+  })
+
+  it('leaves out notes from other years', () => {
+    const months = groupNotesByMonth(
+      { '2025-12-31': 'Last year', '2027-01-01': 'Next year' },
+      2026
+    )
+
+    expect(months.every((month) => Object.keys(month).length === 0)).toBe(true)
   })
 })
 

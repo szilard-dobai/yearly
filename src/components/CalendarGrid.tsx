@@ -1,6 +1,7 @@
 'use client'
 
 import { countriesByDay } from '@/lib/calendar'
+import { groupNotesByMonth, type DayNotes } from '@/lib/day-notes'
 import { useDayGestures } from '@/lib/hooks/useDayGestures'
 import {
   applyTap,
@@ -31,7 +32,7 @@ function getDefaultFocusKey(year: number) {
 interface CalendarGridProps {
   year: number
   calendarData: CalendarData
-  notedDays?: ReadonlySet<string> | null
+  notes?: DayNotes | null
   selection?: DaySelection | null
   onSelectionChange?: (selection: DaySelection | null) => void
   onMonthExport?: (month: number) => void
@@ -40,7 +41,7 @@ interface CalendarGridProps {
 export default function CalendarGrid({
   year,
   calendarData,
-  notedDays = null,
+  notes = null,
   selection = null,
   onSelectionChange,
   onMonthExport,
@@ -48,6 +49,10 @@ export default function CalendarGrid({
   const countries = useMemo(
     () => countriesByDay(calendarData.visits),
     [calendarData.visits]
+  )
+  const notesByMonth = useMemo(
+    () => (notes ? groupNotesByMonth(notes, year) : null),
+    [notes, year]
   )
   const gridRef = useRef<HTMLDivElement>(null)
   const bounds = selection ? getSelectionBounds(selection) : null
@@ -94,13 +99,23 @@ export default function CalendarGrid({
             year={year}
             month={month}
             countriesByDay={countries}
-            notedDays={notedDays}
+            notes={notesByMonth?.[month] ?? null}
             selectionStartKey={bounds?.startKey ?? null}
             selectionEndKey={bounds?.endKey ?? null}
             focusKey={focusKey}
             onSelectMonth={
               onSelectionChange
                 ? () => onSelectionChange(getMonthSelection(year, month))
+                : undefined
+            }
+            onSelectDay={
+              onSelectionChange
+                ? (key) =>
+                    onSelectionChange({
+                      anchor: key,
+                      focus: key,
+                      method: 'tap',
+                    })
                 : undefined
             }
             onExport={onMonthExport ? () => onMonthExport(month) : undefined}

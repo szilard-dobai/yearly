@@ -51,6 +51,40 @@ describe('Settings', () => {
     })
   })
 
+  describe('Show notes', () => {
+    it('is only offered when signed in, since notes need an account', () => {
+      localStorage.clear()
+      renderWithSettings(<Settings {...defaultProps} />)
+
+      expect(
+        screen.queryByRole('switch', { name: /show notes/i })
+      ).not.toBeInTheDocument()
+    })
+
+    it('is off by default', () => {
+      localStorage.clear()
+      renderWithSettings(<Settings {...defaultProps} signedIn />)
+
+      expect(
+        screen.getByRole('switch', { name: /show notes/i })
+      ).not.toBeChecked()
+    })
+
+    it('saves the choice', async () => {
+      localStorage.clear()
+      const user = userEvent.setup()
+      renderWithSettings(<Settings {...defaultProps} signedIn />)
+      const toggle = screen.getByRole('switch', { name: /show notes/i })
+
+      await user.click(toggle)
+
+      expect(toggle).toBeChecked()
+      expect(
+        JSON.parse(localStorage.getItem('countries-in-year-settings') ?? '{}')
+      ).toMatchObject({ showNotes: true })
+    })
+  })
+
   describe('Share usage stats', () => {
     it('is on by default', () => {
       localStorage.clear()

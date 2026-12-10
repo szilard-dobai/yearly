@@ -44,6 +44,7 @@ describe('SettingsProvider', () => {
       colorScheme: 'dark',
       highlightToday: false,
       showWeekdays: false,
+      showNotes: false,
       exportFormat: 'feed',
     })
     await waitFor(() =>
@@ -51,5 +52,16 @@ describe('SettingsProvider', () => {
         settings
       )
     )
+  })
+
+  it('keeps the show notes choice', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ showNotes: true }))
+
+    renderSettings()
+
+    const settings = JSON.parse(
+      (await screen.findByText(/weekStartsOn/)).textContent ?? ''
+    )
+    expect(settings.showNotes).toBe(true)
   })
 })

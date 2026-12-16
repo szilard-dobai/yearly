@@ -1,6 +1,7 @@
 import {
   CLIENT_DATA_COLLECTION,
   SENTRY_DSN,
+  dropErrorsFromOtherScripts,
   scrubBreadcrumb,
   scrubSpan,
   sentryEnvironment,
@@ -21,6 +22,7 @@ Sentry.init({
   dataCollection: CLIENT_DATA_COLLECTION,
   beforeBreadcrumb: scrubBreadcrumb,
   beforeSendSpan: scrubSpan,
+  beforeSend: dropErrorsFromOtherScripts,
 })
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart

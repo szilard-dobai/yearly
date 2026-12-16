@@ -15,8 +15,16 @@ const cookieStore = {
   }),
 }
 
+const consume = vi.fn()
+
 vi.mock('next/headers', () => ({
   cookies: () => Promise.resolve(cookieStore),
+}))
+vi.mock('@/lib/db', () => ({ db: {} }))
+vi.mock('@/lib/auth/rate-limit', () => ({
+  createRateLimitStorage: () => ({
+    consume: (...args: unknown[]) => consume(...args),
+  }),
 }))
 
 function authRequest(method: 'GET' | 'POST' | 'DELETE', body?: unknown) {
@@ -25,6 +33,7 @@ function authRequest(method: 'GET' | 'POST' | 'DELETE', body?: unknown) {
     headers: {
       'content-type': 'application/json',
       'sec-fetch-site': 'same-origin',
+      'x-forwarded-for': '203.0.113.7, 10.0.0.1',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
@@ -34,6 +43,7 @@ describe('/api/admin/auth', () => {
   beforeEach(() => {
     cookieJar.clear()
     cookieStore.set.mockClear()
+    consume.mockReset().mockResolvedValue({ allowed: true, retryAfter: null })
     vi.stubEnv('ADMIN_PASSWORD', 'secret')
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
@@ -72,6 +82,28 @@ describe('/api/admin/auth', () => {
     expect(response.status).toBe(401)
     expect(cookieStore.set).not.toHaveBeenCalled()
     expect(await isAuthenticated()).toBe(false)
+  })
+
+  it('counts login attempts per IP address', async () => {
+    await POST(authRequest('POST', { password: 'guess' }))
+
+    expect(consume).toHaveBeenCalledWith('admin-login:203.0.113.7', {
+      window: 15 * 60,
+      max: 10,
+    })
+  })
+
+  it('refuses even the correct password once an IP has used its attempts', async () => {
+    consume.mockResolvedValue({ allowed: false, retryAfter: 600 })
+
+    const response = await POST(authRequest('POST', { password: 'secret' }))
+
+    expect(response.status).toBe(429)
+    expect(response.headers.get('retry-after')).toBe('600')
+    expect(await response.json()).toEqual({
+      error: 'Too many attempts, try again later',
+    })
+    expect(cookieStore.set).not.toHaveBeenCalled()
   })
 
   it('reports a missing admin password as a server error', async () => {

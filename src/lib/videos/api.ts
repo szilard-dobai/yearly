@@ -36,9 +36,3 @@ export async function readJson(
     return { ok: false, response: json({ error: 'Invalid JSON' }, 400) }
   }
 }
-
-export function clientIp(request: Request): string | undefined {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined
-  )
-}

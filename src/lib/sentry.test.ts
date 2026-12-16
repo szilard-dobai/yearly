@@ -1,10 +1,15 @@
-import { eventFiltersIntegration, type ErrorEvent } from '@sentry/nextjs'
+import {
+  eventFiltersIntegration,
+  type ErrorEvent,
+  type StackFrame,
+} from '@sentry/nextjs'
 import { describe, expect, it, vi } from 'vitest'
 import {
   CLIENT_DATA_COLLECTION,
   PRODUCTION_TRACES_SAMPLE_RATE,
   SERVER_DATA_COLLECTION,
   SERVER_IGNORE_ERRORS,
+  dropErrorsFromOtherScripts,
   isHealthCheck,
   scrubBreadcrumb,
   scrubSpan,
@@ -56,6 +61,24 @@ function keptByServerFilters(message: string) {
       >[2]
     ) === event
   )
+}
+
+function frame(filename: string, lineno?: number): StackFrame {
+  return { filename, function: 'Bk', lineno, colno: lineno && 70 }
+}
+
+function keptByClientFilter(...stacks: StackFrame[][]) {
+  const event: ErrorEvent = {
+    type: undefined,
+    exception: {
+      values: (stacks.length ? stacks : [undefined]).map((frames) => ({
+        type: 'RangeError',
+        value: 'Maximum call stack size exceeded.',
+        stacktrace: frames && { frames },
+      })),
+    },
+  }
+  return dropErrorsFromOtherScripts(event) === event
 }
 
 describe('Sentry options', () => {
@@ -211,5 +234,52 @@ describe('Sentry options', () => {
       'div > button[type="button"]'
     )
     expect(span.attributes['browser.web_vital.inp.value']).toBe(120)
+  })
+
+  it("drops browser errors from scripts we don't serve, such as the one Chrome for iOS adds to the page", () => {
+    expect(
+      keptByClientFilter([
+        frame('app:///', 199),
+        frame('app:///', 206),
+        frame('app:///', 236),
+      ])
+    ).toBe(false)
+    expect(
+      keptByClientFilter([
+        frame('https://www.yearly.world/', 236),
+        frame('[native code]'),
+      ])
+    ).toBe(false)
+    expect(
+      keptByClientFilter([
+        frame('app:///_next-live/feedback/772.9d29805fd33ccf9e4d22.js', 1),
+      ])
+    ).toBe(false)
+  })
+
+  it('keeps a browser error with any frame from our own files', () => {
+    for (const chunk of [
+      'app:///_next/static/immutable/chunks/0gky-abvtc_p5.js',
+      'https://www.yearly.world/_next/static/chunks/0gky-abvtc_p5.js',
+    ]) {
+      expect(
+        keptByClientFilter([
+          frame('app:///', 199),
+          frame(chunk, 1),
+          frame('app:///', 236),
+        ])
+      ).toBe(true)
+    }
+    expect(
+      keptByClientFilter(
+        [frame('app:///', 236)],
+        [frame('app:///_next/static/chunks/0gky-abvtc_p5.js', 1)]
+      )
+    ).toBe(true)
+  })
+
+  it('keeps browser errors without a stack, since nothing says where they came from', () => {
+    expect(keptByClientFilter()).toBe(true)
+    expect(keptByClientFilter([frame('[native code]')])).toBe(true)
   })
 })

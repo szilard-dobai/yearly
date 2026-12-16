@@ -61,6 +61,18 @@ export const CLIENT_DATA_COLLECTION: DataCollection = {
   httpHeaders: { request: true, response: false },
 }
 
+const OUR_SCRIPTS = /\/_next\/static\//
+
+export function dropErrorsFromOtherScripts(
+  event: Sentry.ErrorEvent
+): Sentry.ErrorEvent | null {
+  const located = (event.exception?.values ?? [])
+    .flatMap((exception) => exception.stacktrace?.frames ?? [])
+    .filter((frame) => frame.lineno != null || frame.colno != null)
+  const ours = located.some((frame) => OUR_SCRIPTS.test(frame.filename ?? ''))
+  return located.length > 0 && !ours ? null : event
+}
+
 const LABEL_ATTRIBUTES = /\[(?:aria-label|title|alt)="[^"]*"\]/g
 const SLACK_WEBHOOK_PATH = /\/services\/T[A-Z0-9]+\/[^\s"'?#]+/g
 

@@ -25,7 +25,7 @@ export function getAllowedHosts() {
   const hosts = [
     'yearly.world',
     'www.yearly.world',
-    'localhost:3000',
+    process.env.VERCEL ? undefined : 'localhost:3000',
     getSiteHost(),
     process.env.VERCEL_URL,
     process.env.VERCEL_BRANCH_URL,

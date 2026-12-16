@@ -89,9 +89,18 @@ describe('Sentry options', () => {
   })
 
   it('names the environment after the Vercel deployment', () => {
-    expect(sentryEnvironment('production', 'production')).toBe('production')
-    expect(sentryEnvironment('preview', 'production')).toBe('preview')
-    expect(sentryEnvironment(undefined, 'development')).toBe('development')
+    expect(sentryEnvironment('production')).toBe('production')
+    expect(sentryEnvironment('preview')).toBe('preview')
+    expect(sentryEnvironment(undefined)).toBe('development')
+  })
+
+  it('reports a production build run off Vercel as development', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', '')
+    vi.stubEnv('VERCEL_ENV', '')
+
+    expect(sentryEnvironment()).toBe('development')
+    vi.unstubAllEnvs()
   })
 
   it('never sends user details, cookies, bodies or query values', () => {

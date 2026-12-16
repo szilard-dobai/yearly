@@ -41,10 +41,9 @@ export function serverTracesSampler(context: SamplingContext) {
 }
 
 export function sentryEnvironment(
-  vercelEnv = process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV,
-  nodeEnv = process.env.NODE_ENV
+  vercelEnv = process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV
 ) {
-  return vercelEnv ?? nodeEnv ?? 'development'
+  return vercelEnv || 'development'
 }
 
 export const SERVER_IGNORE_ERRORS = [/^\(node:\d+\) ExperimentalWarning: /]

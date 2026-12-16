@@ -372,7 +372,8 @@ describe('createAuth', () => {
 })
 
 describe('getAllowedHosts', () => {
-  it('adds the Vercel deployment and branch hosts when they are set', () => {
+  it('adds the Vercel deployment and branch hosts, and leaves out localhost, on Vercel', () => {
+    vi.stubEnv('VERCEL', '1')
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '')
     vi.stubEnv('VERCEL_URL', 'yearly-abc123-team.vercel.app')
     vi.stubEnv('VERCEL_BRANCH_URL', 'yearly-git-accounts-team.vercel.app')
@@ -380,7 +381,6 @@ describe('getAllowedHosts', () => {
     expect(getAllowedHosts()).toEqual([
       'yearly.world',
       'www.yearly.world',
-      'localhost:3000',
       'yearly-abc123-team.vercel.app',
       'yearly-git-accounts-team.vercel.app',
     ])
@@ -388,6 +388,7 @@ describe('getAllowedHosts', () => {
   })
 
   it('adds the host of the site URL, such as a local port', () => {
+    vi.stubEnv('VERCEL', '')
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost:3030')
     vi.stubEnv('VERCEL_URL', '')
     vi.stubEnv('VERCEL_BRANCH_URL', '')

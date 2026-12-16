@@ -5,11 +5,16 @@ import {
   isAdminPasswordConfigured,
   isValidAdminPassword,
 } from '@/lib/admin/session'
+import { createRateLimitStorage } from '@/lib/auth/rate-limit'
+import { clientIp } from '@/lib/client-ip'
+import { db } from '@/lib/db'
 import { isAuthenticated, validateSameOrigin } from '@/lib/tracking/api'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
+
+const ADMIN_LOGIN_RATE_LIMIT = { window: 15 * 60, max: 10 }
 
 export async function GET(request: Request) {
   const forbidden = validateSameOrigin(request)
@@ -23,6 +28,20 @@ export async function POST(request: Request) {
   if (forbidden) return forbidden
 
   try {
+    const limit = await createRateLimitStorage(db).consume(
+      `admin-login:${clientIp(request) ?? 'unknown'}`,
+      ADMIN_LOGIN_RATE_LIMIT
+    )
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many attempts, try again later' },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(limit.retryAfter ?? 0) },
+        }
+      )
+    }
+
     const { password } = await request.json()
 
     if (!isAdminPasswordConfigured()) {
